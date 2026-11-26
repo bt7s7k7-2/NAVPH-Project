@@ -1,0 +1,509 @@
+fileFormatVersion: 2
+guid: 472d1c2ab7c1a3597b994ceca58f7bc6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4600155509846695578
+    second: WorldForeground_0
+  - first:
+      213: 1128372637216114635
+    second: WorldForeground_1
+  - first:
+      213: -2848087227657158310
+    second: WorldForeground_2
+  - first:
+      213: -8998737147095196690
+    second: WorldForeground_3
+  - first:
+      213: -1621211107813988045
+    second: WorldForeground_4
+  - first:
+      213: -4441181036409944724
+    second: WorldForeground_5
+  - first:
+      213: 1881336342570169127
+    second: WorldForeground_6
+  - first:
+      213: -4024625544425408787
+    second: WorldForeground_7
+  - first:
+      213: 3976265352515473145
+    second: WorldForeground_8
+  - first:
+      213: 7506557392231746441
+    second: WorldForeground_9
+  - first:
+      213: -7726121467072014465
+    second: WorldForeground_10
+  - first:
+      213: 48558235787966567
+    second: WorldForeground_11
+  - first:
+      213: -2876913925707361115
+    second: WorldForeground_12
+  - first:
+      213: 6783036930111883902
+    second: WorldForeground_13
+  - first:
+      213: 2258411545026543261
+    second: WorldForeground_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WorldForeground_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 286
+        height: 460
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9ed7f3401907df30800000000000000
+      internalID: 4600155509846695578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_1
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 43
+        width: 341
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc789876fe8c8af00800000000000000
+      internalID: 1128372637216114635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_2
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 44
+        width: 352
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a510b2a91cf8978d0800000000000000
+      internalID: -2848087227657158310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_3
+      rect:
+        serializedVersion: 2
+        x: 1514
+        y: 43
+        width: 627
+        height: 303
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb5748fd301e1380800000000000000
+      internalID: -8998737147095196690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_4
+      rect:
+        serializedVersion: 2
+        x: 2143
+        y: 40
+        width: 867
+        height: 457
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33964d4461d4089e0800000000000000
+      internalID: -1621211107813988045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_5
+      rect:
+        serializedVersion: 2
+        x: 3011
+        y: 49
+        width: 206
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c658595b061cd52c0800000000000000
+      internalID: -4441181036409944724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_6
+      rect:
+        serializedVersion: 2
+        x: 3246
+        y: 105
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7237de19f69db1a10800000000000000
+      internalID: 1881336342570169127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_7
+      rect:
+        serializedVersion: 2
+        x: 3263
+        y: 45
+        width: 219
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de67f860468a528c0800000000000000
+      internalID: -4024625544425408787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_8
+      rect:
+        serializedVersion: 2
+        x: 3524
+        y: 49
+        width: 83
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fec06d55488e2730800000000000000
+      internalID: 3976265352515473145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_9
+      rect:
+        serializedVersion: 2
+        x: 3688
+        y: 41
+        width: 138
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98b4e024d26ac2860800000000000000
+      internalID: 7506557392231746441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_10
+      rect:
+        serializedVersion: 2
+        x: 3826
+        y: 41
+        width: 226
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7717afd57d47c490800000000000000
+      internalID: -7726121467072014465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_11
+      rect:
+        serializedVersion: 2
+        x: 4085
+        y: 53
+        width: 60
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 768bf0b45738ca000800000000000000
+      internalID: 48558235787966567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_12
+      rect:
+        serializedVersion: 2
+        x: 4229
+        y: 41
+        width: 222
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a496d0f6062318d0800000000000000
+      internalID: -2876913925707361115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_13
+      rect:
+        serializedVersion: 2
+        x: 4495
+        y: 41
+        width: 265
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7accad5620322e50800000000000000
+      internalID: 6783036930111883902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorldForeground_14
+      rect:
+        serializedVersion: 2
+        x: 4864
+        y: 40
+        width: 2096
+        height: 461
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9eb2f9a55d775f10800000000000000
+      internalID: 2258411545026543261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      WorldForeground_0: 4600155509846695578
+      WorldForeground_1: 1128372637216114635
+      WorldForeground_10: -7726121467072014465
+      WorldForeground_11: 48558235787966567
+      WorldForeground_12: -2876913925707361115
+      WorldForeground_13: 6783036930111883902
+      WorldForeground_14: 2258411545026543261
+      WorldForeground_2: -2848087227657158310
+      WorldForeground_3: -8998737147095196690
+      WorldForeground_4: -1621211107813988045
+      WorldForeground_5: -4441181036409944724
+      WorldForeground_6: 1881336342570169127
+      WorldForeground_7: -4024625544425408787
+      WorldForeground_8: 3976265352515473145
+      WorldForeground_9: 7506557392231746441
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
