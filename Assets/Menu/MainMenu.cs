@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,10 +11,10 @@ public class MainMenu : MonoBehaviour
 {
     public Button NewGameButton;
     // Scene where a new game begins, it has to be listed in the build settings
-    public string FirstScene = "Test";
+    public SceneAsset FirstScene;
 
     void Start()
     {
-        NewGameButton.onClick.AddListener(() => SceneManager.LoadScene(FirstScene));
+        NewGameButton.onClick.AddListener(() => SceneManager.LoadScene(FirstScene.name));
     }
 }
