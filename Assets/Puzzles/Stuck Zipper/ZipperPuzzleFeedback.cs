@@ -1,40 +1,78 @@
+using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Updates the Stuck Zipper HUD (progress counter and fading bottom hint),
+/// matching Button Sorting's clean HUD layout.
+/// </summary>
 public class ZipperPuzzleFeedback : MonoBehaviour
 {
-    public string StatusText = "Draw the pattern on the teddy's belly";
+    public TMP_Text ProgressLabel;
+    public TMP_Text HintLabel;
+    public float HintFadeDuration = 2.5f;
+
     public bool IsSolved { get; private set; }
 
-    public void SetStatus(string text)
+    void Awake()
     {
-        if (!IsSolved)
-        {
-            StatusText = text;
-        }
+        ClearHint();
     }
 
-    public void MarkSolved()
+    public void ResetState()
+    {
+        IsSolved = false;
+        ClearHint();
+    }
+
+    public void SetStagePrompt(int stageNumber, int totalStages, bool showHint = false)
+    {
+        if (IsSolved) return;
+
+        ProgressLabel.text = $"{stageNumber - 1} / {totalStages}";
+        if (showHint) ShowHint("Draw the pattern on the plush", fadeOut: true);
+    }
+
+    public void SetStageCleared(int completedStages, int totalStages)
+    {
+        ProgressLabel.text = $"{completedStages} / {totalStages}";
+        ShowHint("Nice! Zipper moved up!", fadeOut: true);
+    }
+
+    public void SetGutsSpilledPrompt(int returnedCount, int totalCount)
+    {
+        if (!IsSolved)
+            ShowHint($"Stuffing spilled! Put it back ({returnedCount} / {totalCount})", fadeOut: false);
+    }
+
+    public void ClearHint()
+    {
+        HintLabel.CrossFadeAlpha(1.0f, 0.0f, true);
+        HintLabel.text = "";
+    }
+
+    public void MarkSolved(int totalStages)
     {
         IsSolved = true;
-        StatusText = "Pattern matched! Zipper fixed!";
-        Debug.Log(StatusText);
+        ProgressLabel.text = $"{totalStages} / {totalStages}";
+        ShowHint("Zipper fixed!", fadeOut: false);
     }
 
     public void MarkFailed()
     {
-        if (!IsSolved)
-        {
-            StatusText = "Not quite — try drawing the zigzag again!";
-        }
+        if (!IsSolved) ShowHint("Not quite — try again!", fadeOut: true);
     }
 
-    void OnGUI()
+    public void MarkTimeUp()
     {
-        var style = new GUIStyle(GUI.skin.box)
-        {
-            fontSize = 20,
-            alignment = TextAnchor.MiddleCenter
-        };
-        GUI.Box(new Rect(20, 20, 460, 44), StatusText, style);
+        if (!IsSolved) ShowHint("Time's up!", fadeOut: true);
+    }
+
+    private void ShowHint(string text, bool fadeOut)
+    {
+        HintLabel.text = text;
+        // Cancel any previous fade coroutine before showing the new hint
+        HintLabel.CrossFadeAlpha(1.0f, 0.0f, true);
+        HintLabel.canvasRenderer.SetAlpha(1.0f);
+        if (fadeOut) HintLabel.CrossFadeAlpha(0.0f, HintFadeDuration, false);
     }
 }
