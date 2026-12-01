@@ -8,7 +8,9 @@ public class MouseLinePainter : MonoBehaviour
 {
     public LineRenderer Renderer;
     public float MinDistance = 0.1f;
+    public bool AllowDrawing = true;
 
+    public UnityEvent OnDrawingStarted;
     public UnityEvent OnDrawingUpdate;
     public UnityEvent OnDrawingFinished;
 
@@ -22,6 +24,16 @@ public class MouseLinePainter : MonoBehaviour
         Debug.Log("Positions:\n" + String.Join('\n', _points[.._pointCount].Select(v => $"  - {{ x: {v.x}, y: {v.y}, z: 0 }}")));
     }
 
+    public void Clear()
+    {
+        _pointCount = 0;
+        _lastPosition = null;
+        if (Renderer != null)
+        {
+            Renderer.positionCount = 0;
+        }
+    }
+
     void Awake()
     {
         _points = new Vector3[1024];
@@ -30,12 +42,24 @@ public class MouseLinePainter : MonoBehaviour
 
     void Update()
     {
-        if (_click.IsPressed())
+        if (!AllowDrawing || PauseMenu.IsOpen)
         {
+            _lastPosition = null;
+            return;
+        }
+
+        bool isPressed = (_click != null && _click.IsPressed()) ||
+                         (Mouse.current != null && Mouse.current.leftButton.isPressed);
+
+        if (isPressed)
+        {
+            if (Camera.main == null || Mouse.current == null || Renderer == null)
+            {
+                return;
+            }
+
             var position = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
             position = transform.InverseTransformPoint(position);
-
             position = new Vector3(
                 Mathf.Clamp(position.x, -0.5f, 0.5f),
                 Mathf.Clamp(position.y, -0.5f, 0.5f),
@@ -50,33 +74,43 @@ public class MouseLinePainter : MonoBehaviour
 
             if (_lastPosition is { } lastPosition)
             {
-                _points[_pointCount - 1] = position;
-
-                var shouldNotify = Vector3.Distance(lastPosition, position) > MinDistance;
-                if (shouldNotify)
+                float dist = Vector3.Distance(lastPosition, position);
+                if (dist > MinDistance)
                 {
+                    if (_pointCount >= _points.Length)
+                    {
+                        Array.Resize(ref _points, _points.Length * 2);
+                    }
+
                     _points[_pointCount++] = position;
                     _lastPosition = position;
-                }
 
-                Renderer.positionCount = _pointCount;
-                Renderer.SetPositions(_points);
-
-                if (shouldNotify)
-                {
+                    Renderer.positionCount = _pointCount;
+                    Renderer.SetPositions(_points);
                     OnDrawingUpdate.Invoke();
+                }
+                else if (dist > 0.002f)
+                {
+                    // Show a live preview tip without committing duplicate vertices
+                    if (_pointCount >= _points.Length)
+                    {
+                        Array.Resize(ref _points, _points.Length * 2);
+                    }
+
+                    _points[_pointCount] = position;
+                    Renderer.positionCount = _pointCount + 1;
+                    Renderer.SetPositions(_points);
                 }
             }
             else
             {
-                _pointCount = 0;
+                _pointCount = 1;
                 _points[0] = position;
-                _points[1] = position;
-                _pointCount = 2;
                 _lastPosition = position;
 
-                Renderer.positionCount = _pointCount;
+                Renderer.positionCount = 1;
                 Renderer.SetPositions(_points);
+                OnDrawingStarted.Invoke();
                 OnDrawingUpdate.Invoke();
             }
         }
@@ -84,6 +118,14 @@ public class MouseLinePainter : MonoBehaviour
         {
             if (_lastPosition != null)
             {
+                if (Renderer != null)
+                {
+                    Renderer.positionCount = _pointCount;
+                    if (_pointCount > 0)
+                    {
+                        Renderer.SetPositions(_points);
+                    }
+                }
                 OnDrawingFinished.Invoke();
             }
 
