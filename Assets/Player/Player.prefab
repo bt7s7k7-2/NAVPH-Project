@@ -231,7 +231,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 0
   m_CollisionDetection: 0
   m_Constraints: 4
@@ -259,3 +259,17 @@ MonoBehaviour:
     value: {fileID: -1914260893, guid: 3f1ba789f7e6118c4a15e260e1f53707, type: 3}
   - key: 3
     value: {fileID: -8868272330977153355, guid: 3f1ba789f7e6118c4a15e260e1f53707, type: 3}
+  AnimationFps: 6.5
+  InsertIdleBetweenSteps: 1
+  WalkDownFrames:
+  - {fileID: 4805401068407866697, guid: 89d7df65f7c3750469ee4b6d3ad30cb3, type: 3}
+  - {fileID: 7922104673523570431, guid: d759f69a20ec0e249beddad8dffb5bfa, type: 3}
+  WalkUpFrames:
+  - {fileID: -8819730411794513016, guid: a218807b596b9384099b6ad9e204a488, type: 3}
+  - {fileID: -5879166027752493657, guid: dc0ee556e7e495a49a423b61170a3b07, type: 3}
+  WalkLeftFrames:
+  - {fileID: 4638404286133257400, guid: d406f3a704c2f1c47a56b7f0067e81c6, type: 3}
+  - {fileID: -9197832601391837223, guid: a4eee2392f798c04da73386a953d45db, type: 3}
+  WalkRightFrames:
+  - {fileID: -8503367737054612588, guid: 23d95039eabde3c468f2271bb932c5e0, type: 3}
+  - {fileID: 8922811184953360308, guid: f77f9e5fae3909f489d999460a7e5395, type: 3}
