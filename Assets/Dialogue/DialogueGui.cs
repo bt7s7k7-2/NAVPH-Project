@@ -6,6 +6,7 @@ using DialogueMachine;
 using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -40,6 +41,10 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     private DialogueManager<DialogueImpl> _dialogue;
     private string _textToReveal = "";
     private float _revealIndex = 0;
+    private bool _initialized = false;
+
+    private SimpleDialogueNode _currentSimpleNode = null;
+    private bool _usingSimpleDialogue = false;
 
     [AutoStaticsCleanup] public static DialogueGui Instance { get; private set; } = null;
 
@@ -56,18 +61,43 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     void Awake()
     {
         Instance = this;
+        EnsureInitialized();
     }
 
     void Start()
     {
+        EnsureInitialized();
+        if (_state == State.Inactive)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    private void EnsureInitialized()
+    {
+        if (_initialized) return;
+        _initialized = true;
+
         _dialogue = new DialogueManager<DialogueImpl>(DialogueState.GetInstance().Machine, this);
         ContinueButton.gameObject.SetActive(false);
         ChoiceOptionButtonTemplate.gameObject.SetActive(false);
         CharacterNameElement.text = "";
         DialogueTextElement.text = "";
 
+        // Ensure ContinueButton has a raycastable graphic so mouse clicks on the dialogue box work
+        if (ContinueButton.targetGraphic == null)
+        {
+            var hitArea = ContinueButton.GetComponent<Image>();
+            if (hitArea == null)
+            {
+                hitArea = ContinueButton.gameObject.AddComponent<Image>();
+                hitArea.color = Color.clear;
+            }
+            hitArea.raycastTarget = true;
+            ContinueButton.targetGraphic = hitArea;
+        }
+
         ContinueButton.onClick.AddListener(Continue);
-        gameObject.SetActive(false);
     }
 
     void OnDestroy()
@@ -81,13 +111,45 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         {
             // If we are currently revealing text, the continue button skips the animation
             _revealIndex = _textToReveal.Length;
+            return;
         }
-        else
+
+        if (_usingSimpleDialogue)
         {
-            // Otherwise go to the next line of dialogue
-            if (_dialogue.IsAborted) SetState(State.Inactive);
-            else _dialogue.Update(null);
+            var finishedNode = _currentSimpleNode;
+            if (finishedNode?.OnContinue != null)
+            {
+                var action = finishedNode.OnContinue;
+                if (finishedNode.Next == null)
+                {
+                    _currentSimpleNode = null;
+                    _usingSimpleDialogue = false;
+                    SetState(State.Inactive);
+                }
+                action.Invoke();
+                if (finishedNode.Next != null)
+                {
+                    ShowSimpleNode(finishedNode.Next);
+                }
+                return;
+            }
+
+            if (finishedNode?.Next != null)
+            {
+                ShowSimpleNode(finishedNode.Next);
+            }
+            else
+            {
+                _currentSimpleNode = null;
+                _usingSimpleDialogue = false;
+                SetState(State.Inactive);
+            }
+            return;
         }
+
+        // Otherwise go to the next line of DialogueMachine dialogue
+        if (_dialogue.IsAborted) SetState(State.Inactive);
+        else _dialogue.Update(null);
     }
 
     private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)#(\w+)$");
@@ -115,36 +177,86 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         SetState(State.RevealingText);
     }
 
-    protected void ShowSprite(string character, string spriteName)
+    protected void ShowSprite(string character, string spriteName, Sprite fallbackSprite = null)
     {
         Debug.Log($"Dialogue sprite: {character}::{spriteName ?? "<null>"}");
-        var info = Characters[character];
-        try
+        if (Characters != null && Characters.TryGetValue(character, out var info))
         {
-            var sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
-
-            (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
+            try
+            {
+                var sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
+                var target = info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite;
+                target.sprite = sprite;
+                target.enabled = sprite != null;
+            }
+            catch (KeyNotFoundException)
+            {
+                Debug.LogWarning($"Invalid sprite name {character}::{spriteName}");
+            }
+            return;
         }
-        catch (KeyNotFoundException)
+
+        if (LeftSprite != null)
         {
-            Debug.LogWarning($"Invalid sprite name {character}::{spriteName}");
+            LeftSprite.sprite = fallbackSprite;
+            LeftSprite.enabled = fallbackSprite != null;
         }
     }
 
     private static readonly Regex _characterNameInLabel = new Regex(@"^npc_(\w+)");
 
-    public void StartDialogue(string label)
+    public void StartDialogue(string label, Sprite fallbackSprite = null)
     {
+        EnsureInitialized();
+
+        if (NpcDialogueBuilder.TryBuild(label, out var characterKey, out var displayName, out var rootNode))
+        {
+            StartSimpleDialogue(characterKey, displayName, fallbackSprite, rootNode);
+            return;
+        }
+
+        _usingSimpleDialogue = false;
+        _currentSimpleNode = null;
+
         if (_characterNameInLabel.Match(label) is { Success: true } match)
         {
-            ShowSprite(match.Groups[1].Value, null);
+            ShowSprite(match.Groups[1].Value, null, fallbackSprite);
         }
 
         ShowSprite("player", null);
 
         SetState(State.Uninitialised);
         _dialogue.Jump(label);
+    }
 
+    public void StartSimpleDialogue(string characterKey, string displayName, Sprite fallbackSprite, SimpleDialogueNode rootNode)
+    {
+        EnsureInitialized();
+
+        _usingSimpleDialogue = true;
+        _currentSimpleNode = rootNode;
+
+        ShowSprite(characterKey, null, fallbackSprite);
+        ShowSprite("player", null);
+
+        CharacterNameElement.text = displayName;
+        SetState(State.Uninitialised);
+        ShowSimpleNode(rootNode);
+    }
+
+    private void ShowSimpleNode(SimpleDialogueNode node)
+    {
+        _currentSimpleNode = node;
+        if (node == null)
+        {
+            _usingSimpleDialogue = false;
+            SetState(State.Inactive);
+            return;
+        }
+
+        _textToReveal = (node.Text ?? "").Trim();
+        _state = State.Uninitialised;
+        SetState(State.RevealingText);
     }
 
     void SetState(State newState)
@@ -176,20 +288,25 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                 break;
 
             case State.WaitingForUser:
-                if (_dialogue.Options is { } options)
+                if (_usingSimpleDialogue)
+                {
+                    if (_currentSimpleNode?.Choices is { Count: > 0 } simpleChoices)
+                    {
+                        ShowSimpleChoiceButtons(simpleChoices);
+                    }
+                    else
+                    {
+                        ContinueButton.Select();
+                    }
+                }
+                else if (_dialogue.Options is { } options)
                 {
                     // Display multiple options if specified
                     ContinueButton.gameObject.SetActive(value: false);
                     var optionsContainer = ChoiceOptionButtonTemplate.transform.parent;
                     optionsContainer.gameObject.SetActive(true);
 
-                    // Clear stale option buttons
-                    foreach (var child in Enumerable.Range(0, optionsContainer.childCount)
-                        .Select(optionsContainer.GetChild)
-                        .Where(v => v != ChoiceOptionButtonTemplate.transform).ToList())
-                    {
-                        Destroy(child.gameObject);
-                    }
+                    ClearOptionButtons(optionsContainer);
 
                     // Create a button for each option
                     var isFirst = true;
@@ -225,11 +342,72 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                 }
                 break;
         }
+    }
 
+    private void ShowSimpleChoiceButtons(List<SimpleDialogueChoice> choices)
+    {
+        ContinueButton.gameObject.SetActive(value: false);
+        var optionsContainer = ChoiceOptionButtonTemplate.transform.parent;
+        optionsContainer.gameObject.SetActive(true);
+
+        ClearOptionButtons(optionsContainer);
+
+        var isFirst = true;
+        foreach (var choice in choices)
+        {
+            var capturedChoice = choice;
+            var button = Instantiate(ChoiceOptionButtonTemplate);
+            button.transform.SetParent(optionsContainer, worldPositionStays: false);
+            button.gameObject.SetActive(true);
+
+            button.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = capturedChoice.Text;
+
+            button.onClick.AddListener(() =>
+            {
+                capturedChoice.OnSelected?.Invoke();
+                if (capturedChoice.Next != null)
+                {
+                    ShowSimpleNode(capturedChoice.Next);
+                }
+                else
+                {
+                    _currentSimpleNode = null;
+                    _usingSimpleDialogue = false;
+                    SetState(State.Inactive);
+                }
+            });
+
+            if (isFirst)
+            {
+                isFirst = false;
+                button.Select();
+            }
+        }
+    }
+
+    private void ClearOptionButtons(Transform optionsContainer)
+    {
+        foreach (var child in Enumerable.Range(0, optionsContainer.childCount)
+            .Select(optionsContainer.GetChild)
+            .Where(v => v != ChoiceOptionButtonTemplate.transform).ToList())
+        {
+            Destroy(child.gameObject);
+        }
     }
 
     void Update()
     {
+        if (PauseMenu.IsOpen) return;
+
+        // Keep ContinueButton focused when waiting to advance without choices, so background clicks can't softlock keyboard Submit
+        if ((_state == State.RevealingText || _state == State.WaitingForUser)
+            && ContinueButton.gameObject.activeInHierarchy
+            && EventSystem.current != null
+            && EventSystem.current.currentSelectedGameObject == null)
+        {
+            ContinueButton.Select();
+        }
+
         if (_state != State.RevealingText) return;
         // Animate revealing text
         var revealBorderIndex = Mathf.FloorToInt(_revealIndex);

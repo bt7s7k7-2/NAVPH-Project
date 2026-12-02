@@ -20,7 +20,11 @@ public class MainMenu : MonoBehaviour
     void Start()
     {
         _cancel = InputSystem.actions.FindAction("UI/Cancel", throwIfNotFound: true);
-        NewGameButton.onClick.AddListener(() => SceneManager.LoadScene(FirstScene));
+        NewGameButton.onClick.AddListener(() =>
+        {
+            GameProgress.Reset();
+            SceneManager.LoadScene(FirstScene);
+        });
         OptionsButton.onClick.AddListener(() => Settings.gameObject.SetActive(true));
     }
 
