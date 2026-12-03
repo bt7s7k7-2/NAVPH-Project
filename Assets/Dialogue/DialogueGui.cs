@@ -16,8 +16,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 {
     public TextMeshProUGUI CharacterNameElement;
     public TextMeshProUGUI DialogueTextElement;
-    public Button ContinueButton;
     public Button ChoiceOptionButtonTemplate;
+    public GameObject CharacterSpeakingContainer;
     public float TextRevealSpeed = 10.0f;
     public Image LeftSprite;
     public Image RightSprite;
@@ -38,6 +38,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     [SerializeField] public Dictionary<string, CharacterInfo> Characters;
     private readonly Dictionary<string, string> _lastSpritePerCharacter = new();
 
+    private InputAction _continueAction;
+
     private DialogueManager<DialogueImpl> _dialogue;
     private string _textToReveal = "";
     private float _revealIndex = 0;
@@ -49,7 +51,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         Inactive,
         Uninitialised,
         RevealingText,
-        WaitingForUser
+        ShowingText,
+        WaitingForChoice,
     }
 
     private State _state = State.Inactive;
@@ -61,13 +64,13 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     void Start()
     {
+        _continueAction = InputSystem.actions.FindAction("Submit", throwIfNotFound: true);
+
         _dialogue = new DialogueManager<DialogueImpl>(DialogueState.GetInstance().Machine, this);
-        ContinueButton.gameObject.SetActive(false);
         ChoiceOptionButtonTemplate.gameObject.SetActive(false);
         CharacterNameElement.text = "";
         DialogueTextElement.text = "";
 
-        ContinueButton.onClick.AddListener(Continue);
         gameObject.SetActive(false);
     }
 
@@ -83,10 +86,11 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
             // If we are currently revealing text, the continue button skips the animation
             _revealIndex = _textToReveal.Length;
         }
-        else
+        else if (_state == State.ShowingText)
         {
             // Otherwise go to the next line of dialogue
             if (_dialogue.IsAborted) SetState(State.Inactive);
+            if (_dialogue.Options is { }) SetState(State.WaitingForChoice);
             else _dialogue.Update(null);
         }
     }
@@ -156,9 +160,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
         ShowSprite("player", null);
 
-        SetState(State.Uninitialised);
         _dialogue.Jump(label);
-
+        SetState(State.Uninitialised);
     }
 
     void SetState(State newState)
@@ -176,67 +179,73 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
             case State.Uninitialised:
                 gameObject.SetActive(true);
-                SetState(State.RevealingText);
                 // Disable player character control so they can't move while the talking
                 InputSystem.actions.FindActionMap("Player", throwIfNotFound: true).Disable();
+
+                if (_dialogue.Options is null)
+                {
+                    SetState(State.RevealingText);
+                }
+                else
+                {
+                    SetState(State.WaitingForChoice);
+                }
                 break;
 
             case State.RevealingText:
-                ContinueButton.gameObject.SetActive(value: true);
-                ContinueButton.Select();
                 ChoiceOptionButtonTemplate.transform.parent.gameObject.SetActive(false);
+                CharacterSpeakingContainer.SetActive(true);
                 _revealIndex = 0;
                 DialogueTextElement.text = "";
                 break;
 
-            case State.WaitingForUser:
-                if (_dialogue.Options is { } options)
+            case State.ShowingText:
+                break;
+
+            case State.WaitingForChoice:
+                // Display multiple options if specified
+                var optionsContainer = ChoiceOptionButtonTemplate.transform.parent;
+                optionsContainer.gameObject.SetActive(true);
+                CharacterSpeakingContainer.SetActive(false);
+
+                // Clear stale option buttons
+                foreach (var child in Enumerable.Range(0, optionsContainer.childCount)
+                    .Select(optionsContainer.GetChild)
+                    .Where(v => v != ChoiceOptionButtonTemplate.transform).ToList())
                 {
-                    // Display multiple options if specified
-                    ContinueButton.gameObject.SetActive(value: false);
-                    var optionsContainer = ChoiceOptionButtonTemplate.transform.parent;
-                    optionsContainer.gameObject.SetActive(true);
-
-                    // Clear stale option buttons
-                    foreach (var child in Enumerable.Range(0, optionsContainer.childCount)
-                        .Select(optionsContainer.GetChild)
-                        .Where(v => v != ChoiceOptionButtonTemplate.transform).ToList())
-                    {
-                        Destroy(child.gameObject);
-                    }
-
-                    // Create a button for each option
-                    var isFirst = true;
-                    foreach (var option in options)
-                    {
-                        var button = Instantiate(ChoiceOptionButtonTemplate);
-                        button.transform.SetParent(optionsContainer, worldPositionStays: false);
-                        button.gameObject.SetActive(true);
-
-                        var text = option.Text;
-                        if (_spriteNameInDialogue.Match(text) is { Success: true } match)
-                        {
-                            text = match.Groups[1].Value;
-                        }
-
-                        button.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = text;
-
-                        button.onClick.AddListener(() =>
-                        {
-                            _dialogue.Update(option);
-                            if (_dialogue.IsAborted) SetState(State.Inactive);
-                        });
-
-                        if (isFirst)
-                        {
-                            isFirst = false;
-                            button.Select();
-                        }
-                    }
+                    Destroy(child.gameObject);
                 }
-                else
+
+                // Create a button for each option
+                var isFirst = true;
+                var inputDisabled = false;
+                foreach (var option in _dialogue.Options)
                 {
-                    ContinueButton.Select();
+                    var button = Instantiate(ChoiceOptionButtonTemplate);
+                    button.transform.SetParent(optionsContainer, worldPositionStays: false);
+                    button.gameObject.SetActive(true);
+
+                    var text = option.Text;
+                    if (_spriteNameInDialogue.Match(text) is { Success: true } match)
+                    {
+                        text = match.Groups[1].Value;
+                    }
+
+                    button.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = text;
+
+                    button.onClick.AddListener(async () =>
+                    {
+                        if (inputDisabled) return;
+                        inputDisabled = true;
+                        await Awaitable.NextFrameAsync();
+                        _dialogue.Update(option);
+                    });
+
+                    if (isFirst)
+                    {
+                        isFirst = false;
+                        button.Select();
+                    }
                 }
                 break;
         }
@@ -245,18 +254,29 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     void Update()
     {
-        if (_state != State.RevealingText) return;
-        // Animate revealing text
-        var revealBorderIndex = Mathf.FloorToInt(_revealIndex);
-        DialogueTextElement.text = revealBorderIndex >= _textToReveal.Length ? _textToReveal : _textToReveal[..revealBorderIndex] + "<alpha=#00>" + _textToReveal[revealBorderIndex..];
-
-        if (_revealIndex >= _textToReveal.Length)
+        if (_state == State.WaitingForChoice && _dialogue.IsAborted)
         {
-            SetState(State.WaitingForUser);
-            return;
+            SetState(State.Inactive);
         }
 
-        _revealIndex += Time.unscaledDeltaTime * TextRevealSpeed;
-        ContinueButton.gameObject.SetActive(true);
+        if (_state == State.RevealingText)
+        {
+            // Animate revealing text
+            var revealBorderIndex = Mathf.FloorToInt(_revealIndex);
+            DialogueTextElement.text = revealBorderIndex >= _textToReveal.Length ? _textToReveal : _textToReveal[..revealBorderIndex] + "<alpha=#00>" + _textToReveal[revealBorderIndex..];
+
+            if (_revealIndex >= _textToReveal.Length)
+            {
+                SetState(State.ShowingText);
+                return;
+            }
+
+            _revealIndex += Time.unscaledDeltaTime * TextRevealSpeed;
+        }
+
+        if (_continueAction.WasPressedThisFrame())
+        {
+            Continue();
+        }
     }
 }

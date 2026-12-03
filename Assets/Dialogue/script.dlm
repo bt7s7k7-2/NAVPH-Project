@@ -136,9 +136,6 @@ placeholder_jar_sorted:
     // you interact with Jar
 
 after_jar_sorted:
-    c_player
-    \ [You approach Jar.]
-
     CHOICE {
         c_player * *never mind* /U3/
         // if you know u made a mistake, you can just say never mind and go back or do whatever.
@@ -235,8 +232,6 @@ npc_pin:
     // After that, you can go back to Pin and give him his ear.
 
 after_ear_retrieved:
-    c_player \ [You approach Pin.]
-
     c_player
     CHOICE {
         * *nevermind*
@@ -640,10 +635,6 @@ npc_loom:
     // after you get the right button eye for Loom, you can go talk to him:
 
 after_eye_retrieved:
-
-    c_player
-    \ [You approach Loom.]
-
     CHOICE {
         * *nevermind*
         HALT
