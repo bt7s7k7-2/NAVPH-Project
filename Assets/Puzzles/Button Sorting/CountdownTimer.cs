@@ -24,8 +24,7 @@ public class CountdownTimer : MonoBehaviour
     void Awake()
     {
         _normalColor = Label.color;
-        Remaining = Duration;
-        UpdateLabel();
+        ResetTime();
     }
 
     void Update()
@@ -45,6 +44,16 @@ public class CountdownTimer : MonoBehaviour
 
         IsRunning = false;
         OnTimeUp.Invoke();
+    }
+
+    /// <summary>
+    /// Puts the full time back on the clock without starting it.
+    /// </summary>
+    public void ResetTime()
+    {
+        Remaining = Duration;
+        IsRunning = false;
+        UpdateLabel();
     }
 
     public void Run()
