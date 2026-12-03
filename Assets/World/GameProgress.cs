@@ -16,6 +16,8 @@ public static partial class GameProgress
     public enum NpcStage
     {
         NotStarted,
+        // The task is taken but its puzzle is played somewhere else, like Jar's buttons at home
+        Accepted,
         PuzzleCompleted,
         Finished
     }

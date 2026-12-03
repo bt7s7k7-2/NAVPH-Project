@@ -69,16 +69,17 @@ public static class NpcDialogueBuilder
         {
             return new SimpleDialogueNode
             {
-                Text = "Hey! I spilled all my buttons. Can you help me sort them back into the jar?",
+                Text = "Hey! My buttons got all mixed up. Can you sort them back into the jar?",
                 Choices = new List<SimpleDialogueChoice>
                 {
                     new SimpleDialogueChoice
                     {
                         Text = "Accept",
+                        // The puzzle itself is started from the table at home
+                        OnSelected = () => GameProgress.SetNpcStage("jar", GameProgress.NpcStage.Accepted),
                         Next = new SimpleDialogueNode
                         {
-                            Text = "Great! Put the right buttons back in the jar.",
-                            OnContinue = () => GameProgress.StartPuzzleForNpc("jar", "Button Sorting")
+                            Text = "Great! Take the jar home and sort them on your table. No two-hole ones!"
                         }
                     },
                     new SimpleDialogueChoice
@@ -90,6 +91,14 @@ public static class NpcDialogueBuilder
                         }
                     }
                 }
+            };
+        }
+
+        if (stage == GameProgress.NpcStage.Accepted)
+        {
+            return new SimpleDialogueNode
+            {
+                Text = "My buttons won't sort themselves. Use the table at your house."
             };
         }
 
