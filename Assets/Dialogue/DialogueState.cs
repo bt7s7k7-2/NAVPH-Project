@@ -33,6 +33,12 @@ public sealed partial class DialogueState
 
     public FlagReference GetFlag(string name)
     {
+        GetAllFlags();
+        return _flags[name];
+    }
+
+    public IEnumerable<KeyValuePair<string, FlagReference>> GetAllFlags()
+    {
         if (_flags == null)
         {
             _flags = new();
@@ -48,7 +54,7 @@ public sealed partial class DialogueState
             }
         }
 
-        return _flags[name];
+        return _flags;
     }
 
     private DialogueState()

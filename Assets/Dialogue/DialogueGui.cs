@@ -36,6 +36,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         [SerializeField] public Dictionary<string, Sprite> Sprites;
     }
     [SerializeField] public Dictionary<string, CharacterInfo> Characters;
+    private readonly Dictionary<string, string> _lastSpritePerCharacter = new();
 
     private DialogueManager<DialogueImpl> _dialogue;
     private string _textToReveal = "";
@@ -90,9 +91,9 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         }
     }
 
-    private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)#(\w+)$");
+    private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)\/(\w+)\/$");
 
-    void IDialogueHost.EmitDialogue(string subject, string text)
+    void IDialogueHost.EmitDialogue(string subject, string text, bool isPlayerChoice)
     {
         Debug.Log($"{subject} \\ {text}");
 
@@ -102,26 +103,37 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
             var spriteName = match.Groups[2].Value;
             ShowSprite(subject[2..], spriteName);
         }
-
-        if (subject == "c_player")
+        else
         {
-            // Do not display the lines said by the player character, the player has already read them when choosing an options
-            // TODO: Handle cases where there are player character lines not chosen by the player
+            ShowSprite(subject[2..], null);
+        }
+
+        if (isPlayerChoice)
+        {
+            // No need to show again what the player has chosen and already read
             return;
         }
 
-        CharacterNameElement.text = Characters[subject[2..]].Name;
+        var displayName = Characters[subject[2..]].Name;
+        CharacterNameElement.text = displayName;
+        CharacterNameElement.transform.parent.gameObject.SetActive(displayName != "");
         _textToReveal = text.Trim();
         SetState(State.RevealingText);
     }
 
     protected void ShowSprite(string character, string spriteName)
     {
+        if (spriteName == null && _lastSpritePerCharacter.TryGetValue(character, out var prevSprite))
+        {
+            spriteName = prevSprite;
+        }
+
         Debug.Log($"Dialogue sprite: {character}::{spriteName ?? "<null>"}");
         var info = Characters[character];
         try
         {
             var sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
+            if (spriteName is { }) _lastSpritePerCharacter[character] = spriteName;
 
             (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
         }
@@ -135,6 +147,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     public void StartDialogue(string label)
     {
+        _lastSpritePerCharacter.Clear();
+
         if (_characterNameInLabel.Match(label) is { Success: true } match)
         {
             ShowSprite(match.Groups[1].Value, null);
@@ -210,6 +224,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                         button.onClick.AddListener(() =>
                         {
                             _dialogue.Update(option);
+                            if (_dialogue.IsAborted) SetState(State.Inactive);
                         });
 
                         if (isFirst)

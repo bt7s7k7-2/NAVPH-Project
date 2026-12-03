@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 1914b9e6b98b835febb42122899a6591
+guid: 60d5624ad682ce8269e0bdbdf47fca5c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4939873812895228896
-    second: Player_Front2_0
+      213: -2703025599231514826
+    second: NPC_Teddy_World_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Player_Front2_0
+      name: NPC_Teddy_World_0
       rect:
         serializedVersion: 2
-        x: 184
-        y: 2
-        width: 538
-        height: 784
+        x: 25
+        y: 3
+        width: 88
+        height: 119
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0e3efdc6f05fd8440800000000000000
-      internalID: 4939873812895228896
+      spriteID: 637a40be98cec7ad0800000000000000
+      internalID: -2703025599231514826
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Player_Front2_0: 4939873812895228896
+      NPC_Teddy_World_0: -2703025599231514826
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

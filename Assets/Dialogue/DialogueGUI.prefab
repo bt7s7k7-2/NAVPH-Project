@@ -34,10 +34,10 @@ RectTransform:
   - {fileID: 3687864391151056395}
   m_Father: {fileID: 7717758200303536532}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: -300}
+  m_SizeDelta: {x: 1200, y: 400}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2771750150135240800
 CanvasRenderer:
@@ -142,7 +142,7 @@ MonoBehaviour:
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 1
-  m_ChildControlHeight: 0
+  m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
@@ -282,7 +282,7 @@ RectTransform:
   m_Father: {fileID: 3673156924027651513}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -314,7 +314,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Yes
+  m_text: Dialogue option text, long or short
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -341,8 +341,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -380,7 +380,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 10, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -487,31 +487,131 @@ MonoBehaviour:
   - key: jar
     value:
       Name: JAR
-      DefaultSprite: {fileID: 21300000, guid: 844598799ebac44ad82dc367bce4d628, type: 3}
+      DefaultSprite: {fileID: -9058334459676772711, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
       DisplayPosition: 0
       Sprites:
-      - key: front1
-        value: {fileID: 21300000, guid: 844598799ebac44ad82dc367bce4d628, type: 3}
-      - key: front2
-        value: {fileID: 21300000, guid: ad16b9f532a994e9d99937e0e859086e, type: 3}
-      - key: front3
-        value: {fileID: 21300000, guid: 53da19266cbbbd0b1b366f2240ea830c, type: 3}
-      - key: left
-        value: {fileID: 21300000, guid: acfa7538324e86ff3862c22e2d9f9a49, type: 3}
-      - key: right
-        value: {fileID: 21300000, guid: 33b4f2f2b90c742498cc933d4e01476d, type: 3}
+      - key: J1
+        value: {fileID: -5407909381192046038, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
+      - key: J2
+        value: {fileID: -9058334459676772711, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
+      - key: J3
+        value: {fileID: 2792686511636738930, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
+      - key: J4
+        value: {fileID: -1918476303875841390, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
+      - key: J5
+        value: {fileID: -8313890094297757699, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
   - key: player
     value:
       Name: 
-      DefaultSprite: {fileID: 21300000, guid: ae4f57dafbd79bd9d8a964d245ce0f18, type: 3}
+      DefaultSprite: {fileID: 5626155926410932057, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
       DisplayPosition: 1
       Sprites:
-      - key: front1
-        value: {fileID: 21300000, guid: 7fe97318b70adb1048e2cd10d09b790c, type: 3}
-      - key: front2
-        value: {fileID: 21300000, guid: 1914b9e6b98b835febb42122899a6591, type: 3}
-      - key: front3
-        value: {fileID: 21300000, guid: ae4f57dafbd79bd9d8a964d245ce0f18, type: 3}
+      - key: U1
+        value: {fileID: 5626155926410932057, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U2
+        value: {fileID: 5188854599941275900, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U3
+        value: {fileID: -8632014371919585774, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U4
+        value: {fileID: 6687534232370314160, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U5
+        value: {fileID: -5951546885747324542, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U6
+        value: {fileID: -2789117443042939358, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U7
+        value: {fileID: 5574191318032677119, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U8
+        value: {fileID: 2873761587437586925, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+      - key: U9
+        value: {fileID: -555384104668370792, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
+  - key: zip
+    value:
+      Name: ZIP
+      DefaultSprite: {fileID: -330546831175352527, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+      DisplayPosition: 0
+      Sprites:
+      - key: Z1
+        value: {fileID: -330546831175352527, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+      - key: Z2
+        value: {fileID: -2116664430640396359, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+      - key: Z3
+        value: {fileID: -3792542258895598723, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+      - key: Z4
+        value: {fileID: 6558100733406777272, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+      - key: Z5
+        value: {fileID: -2276217911301435708, guid: 21e50b6e0f882ad238a407857d4b5710, type: 3}
+  - key: pin
+    value:
+      Name: PIN
+      DefaultSprite: {fileID: 6248608242906630947, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      DisplayPosition: 0
+      Sprites:
+      - key: P1
+        value: {fileID: 6248608242906630947, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: P2
+        value: {fileID: -7845661752803615996, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: P3
+        value: {fileID: -3012335942871196675, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: P4
+        value: {fileID: 4266283891061778962, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: P5
+        value: {fileID: -3996769303713317006, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: P6
+        value: {fileID: 1226914105562688488, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+  - key: teddy
+    value:
+      Name: TEDDY
+      DefaultSprite: {fileID: -7004019921869846162, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+      DisplayPosition: 0
+      Sprites:
+      - key: T1
+        value: {fileID: -7004019921869846162, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+      - key: T2
+        value: {fileID: 8783256776500318285, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+      - key: T3
+        value: {fileID: -1171438741400996307, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+      - key: T4
+        value: {fileID: -4580264229077550547, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+      - key: T5
+        value: {fileID: -4257738944939846107, guid: 18ac04d37c95e29b3ab16df83bd44992, type: 3}
+  - key: loom
+    value:
+      Name: LOOM
+      DefaultSprite: {fileID: -8923329585427167313, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      DisplayPosition: 0
+      Sprites:
+      - key: L6
+        value: {fileID: -6349781328471996116, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      - key: L5
+        value: {fileID: 1184051165681030672, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      - key: L4
+        value: {fileID: -3074531052003523316, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      - key: L3
+        value: {fileID: -3595098561848415672, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      - key: L2
+        value: {fileID: 3514647479397563244, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+      - key: L1
+        value: {fileID: -8923329585427167313, guid: 680e9f6e794f9491bac55b6a8dbb650a, type: 3}
+  - key: notImplemented
+    value:
+      Name: NOT IMPLEMENTED
+      DefaultSprite: {fileID: 0}
+      DisplayPosition: 0
+      Sprites: []
+  - key: shopkeeper
+    value:
+      Name: ???
+      DefaultSprite: {fileID: -2833244008426315702, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+      DisplayPosition: 0
+      Sprites:
+      - key: B1
+        value: {fileID: -2833244008426315702, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+      - key: B2
+        value: {fileID: -5938312744814371540, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+      - key: B3
+        value: {fileID: 6648454648607634416, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+      - key: B4
+        value: {fileID: -5449647100536140864, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
 --- !u!1 &6326602578200568171
 GameObject:
   m_ObjectHideFlags: 0
@@ -577,7 +677,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 33b4f2f2b90c742498cc933d4e01476d, type: 3}
+  m_Sprite: {fileID: -9058334459676772711, guid: 006a990c6e3a4ae76942fcb6b31af9d1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -815,6 +915,7 @@ GameObject:
   - component: {fileID: 5790208144035380117}
   - component: {fileID: 8047188105847441459}
   - component: {fileID: 5623093024451196631}
+  - component: {fileID: 9071146410238041782}
   m_Layer: 5
   m_Name: ChoiceOption
   m_TagString: Untagged
@@ -840,7 +941,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 40}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5790208144035380117
 CanvasRenderer:
@@ -871,7 +972,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: f2b8c9e2f29831972b6751ef153dae77, type: 3}
-  m_Type: 0
+  m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -879,7 +980,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 2.19
 --- !u!114 &5623093024451196631
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -924,6 +1025,32 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &9071146410238041782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6943878347075622394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 10
+    m_Right: 10
+    m_Top: 10
+    m_Bottom: 10
+  m_ChildAlignment: 0
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &7320965172969125377
 GameObject:
   m_ObjectHideFlags: 0
@@ -1244,7 +1371,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7fe97318b70adb1048e2cd10d09b790c, type: 3}
+  m_Sprite: {fileID: 5626155926410932057, guid: 55ca8e9b5b644850585492b56c206ae2, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

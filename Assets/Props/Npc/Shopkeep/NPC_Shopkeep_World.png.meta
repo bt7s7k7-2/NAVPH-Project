@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 844598799ebac44ad82dc367bce4d628
+guid: fc8cbc6909725546b8d6fffa51c088ba
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7253312237992695444
-    second: NPC_Jar_B_0
+      213: 7157033769453991996
+    second: NPC_Shopkeep_World_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: NPC_Jar_B_0
+      name: NPC_Shopkeep_World_0
       rect:
         serializedVersion: 2
-        x: 18
-        y: 0
-        width: 585
-        height: 656
+        x: 29
+        y: 1
+        width: 70
+        height: 126
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c69a37103fe075b90800000000000000
-      internalID: -7253312237992695444
+      spriteID: c38b7c13b44e25360800000000000000
+      internalID: 7157033769453991996
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      NPC_Jar_B_0: -7253312237992695444
+      NPC_Shopkeep_World_0: 7157033769453991996
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

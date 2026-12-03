@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: 33b4f2f2b90c742498cc933d4e01476d
+guid: 37d49beb4c2296a348b202e6c0df6f5e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4475220408308328082
-    second: NPC_Jar_Explaining_0
+      213: -2833244008426315702
+    second: NPC_Shopkeep_Dialogue_0
+  - first:
+      213: -5938312744814371540
+    second: NPC_Shopkeep_Dialogue_1
+  - first:
+      213: 6648454648607634416
+    second: NPC_Shopkeep_Dialogue_2
+  - first:
+      213: -5449647100536140864
+    second: NPC_Shopkeep_Dialogue_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +55,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -102,23 +111,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: NPC_Jar_Explaining_0
+      name: NPC_Shopkeep_Dialogue_0
       rect:
         serializedVersion: 2
-        x: 55
-        y: 0
-        width: 574
-        height: 649
+        x: 0
+        y: 762
+        width: 768
+        height: 762
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e691437dfb2d4e1c0800000000000000
-      internalID: -4475220408308328082
+      spriteID: a40eeb3e59b4ea8d0800000000000000
+      internalID: -2833244008426315702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NPC_Shopkeep_Dialogue_1
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 762
+        width: 768
+        height: 762
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2d1a286500e69da0800000000000000
+      internalID: -5938312744814371540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NPC_Shopkeep_Dialogue_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 768
+        height: 762
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f37d83274e044c50800000000000000
+      internalID: 6648454648607634416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NPC_Shopkeep_Dialogue_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 768
+        height: 762
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cb4e45e5d6fe54b0800000000000000
+      internalID: -5449647100536140864
       vertices: []
       indices: 
       edges: []
@@ -127,7 +202,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 85ef16824eb085f289cbd9c9aa939363
     internalID: 0
     vertices: []
     indices: 
@@ -135,9 +210,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":2.0,"y":2.0},"gridSpriteSize":{"x":768.0,"y":762.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      NPC_Jar_Explaining_0: -4475220408308328082
+      NPC_Shopkeep_Dialogue_0: -2833244008426315702
+      NPC_Shopkeep_Dialogue_1: -5938312744814371540
+      NPC_Shopkeep_Dialogue_2: 6648454648607634416
+      NPC_Shopkeep_Dialogue_3: -5449647100536140864
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

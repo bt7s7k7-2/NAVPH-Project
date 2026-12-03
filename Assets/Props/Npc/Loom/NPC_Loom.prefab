@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5032128751762333825, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+      propertyPath: Label
+      value: npc_loom
+      objectReference: {fileID: 0}
     - target: {fileID: 6398833399095057326, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
       propertyPath: m_Size.x
       value: 1.28
