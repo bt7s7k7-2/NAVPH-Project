@@ -408,6 +408,22 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
             ContinueButton.Select();
         }
 
+        // Allow selecting the focused dialogue choice with E alongside the standard UI Submit keys
+        var optionsContainer = ChoiceOptionButtonTemplate.transform.parent;
+        if (_state == State.WaitingForUser
+            && optionsContainer.gameObject.activeInHierarchy
+            && Keyboard.current != null
+            && Keyboard.current.eKey.wasPressedThisFrame
+            && EventSystem.current != null
+            && EventSystem.current.currentSelectedGameObject is { } selected
+            && selected.transform.IsChildOf(optionsContainer)
+            && selected.TryGetComponent<Button>(out var selectedButton)
+            && selectedButton.interactable)
+        {
+            ExecuteEvents.Execute(selected, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            return;
+        }
+
         if (_state != State.RevealingText) return;
         // Animate revealing text
         var revealBorderIndex = Mathf.FloorToInt(_revealIndex);
