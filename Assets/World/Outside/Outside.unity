@@ -322,7 +322,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
@@ -353,7 +353,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
@@ -432,7 +432,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
+      value:
       objectReference: {fileID: 1134688231}
     - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
@@ -469,7 +469,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cbbc859afd7ead52a85e053569164a19, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Game::SceneTransition
   TargetScene: {fileID: 102900000, guid: af5131d58ac9096be9c3ad3588e2ede7, type: 3}
   TargetPoint: HouseExit
@@ -649,7 +649,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3745905443560820047, guid: 17f17220d04cc83728d1feb9dc01ea06, type: 3}
       propertyPath: FollowTarget
-      value: 
+      value:
       objectReference: {fileID: 554035330}
     - target: {fileID: 5403491894221580303, guid: 17f17220d04cc83728d1feb9dc01ea06, type: 3}
       propertyPath: m_LocalPosition.x

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -5,8 +6,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// Runs the button sorting puzzle. The buttons get spilled onto the table and the player has to
-/// put them back into the jar, leaving out the ones with the unwanted number of holes. Wrong
+/// Runs the button sorting puzzle. The player pours the buttons out of the jar onto the cloth and
+/// then has to put them back, leaving out the ones with the unwanted number of holes. Wrong
 /// buttons cost time and when the time runs out the puzzle starts over.
 /// </summary>
 public class ButtonSortingGame : MonoBehaviour
@@ -24,31 +25,36 @@ public class ButtonSortingGame : MonoBehaviour
     public CountdownTimer Timer;
     public Collider2D Table;
     public ButtonJar Jar;
+    public JarSpill Spill;
     public TMP_Text ProgressLabel;
     public TMP_Text HintLabel;
 
     public List<ButtonKind> ButtonKinds;
     public int UnwantedHoleCount = 2;
-    public bool MessyPile = true;
-    // Part of the table the pile covers, a smaller pile hides more of the buttons
-    public float PileSize = 0.8f;
+    // How far from the jar's mouth the poured buttons land, a smaller spread makes a deeper pile
+    public float PourSpread = 1.2f;
+    public float PourDuration = 0.35f;
     public bool RandomRotation = true;
-    public float SpillDuration = 0.6f;
     public float SlideDuration = 0.25f;
     // How far a slipped button flies, in seconds of the speed it was carried at
     public float SlipMomentum = 0.08f;
     public float WrongButtonPenalty = 5.0f;
     public float RestartDelay = 1.5f;
+    public float SolvedDelay = 1.0f;
 
     public float HintDuration = 2.5f;
+    public string OpenHint = "Take the lid off the jar";
+    public string PourHint = "Drag the jar over the cloth to pour";
     public string SlipHint = "Too fast, it slipped!";
     public string WrongButtonHint = "Wrong button!";
     public string TimeUpHint = "Time's up!";
+    public string SolvedHint = "All sorted!";
 
     public UnityEvent OnWrongButton;
     public UnityEvent OnSolved;
     public UnityEvent OnFailed;
 
+    private Queue<ButtonKind> _toPour;
     private int _wantedTotal;
     private int _wantedInJar;
     private int _nextSortingOrder;
@@ -59,22 +65,29 @@ public class ButtonSortingGame : MonoBehaviour
         Dragger.OnPickUp.AddListener(HandlePickUp);
         Dragger.OnRelease.AddListener(HandleRelease);
         Dragger.OnSlip.AddListener(HandleSlip);
+        Spill.OnLidOff.AddListener(() => ShowHint(PourHint, stay: true));
+        Spill.OnPour.AddListener(PourButton);
+        Spill.OnEmpty.AddListener(StartSorting);
         Timer.OnTimeUp.AddListener(HandleTimeUp);
 
-        HintLabel.text = "";
         Begin();
     }
 
     private void Begin()
     {
-        _wantedTotal = 0;
+        // Shuffled so the kinds come out of the jar mixed
+        _toPour = new Queue<ButtonKind>(ButtonKinds
+            .SelectMany(v => Enumerable.Repeat(v, v.Count))
+            .OrderBy(_ => Random.value));
+        _wantedTotal = _toPour.Count(v => IsWanted(v.Holes));
         _wantedInJar = 0;
         _nextSortingOrder = 0;
-
-        SpillButtons();
         UpdateProgress();
-        Dragger.enabled = true;
-        Timer.Run();
+
+        Dragger.enabled = false;
+        Timer.ResetTime();
+        Spill.Fill(_toPour.Count);
+        ShowHint(OpenHint, stay: true);
     }
 
     private void Restart()
@@ -87,64 +100,30 @@ public class ButtonSortingGame : MonoBehaviour
         Begin();
     }
 
-    private void SpillButtons()
+    // A button falls out of the tipped jar and lands on the cloth around its mouth
+    private void PourButton(Vector3 mouth)
     {
-        // Shuffled so the kinds end up mixed in the pile instead of lying in layers
-        var kinds = ButtonKinds
-            .SelectMany(v => Enumerable.Repeat(v, v.Count))
-            .OrderBy(_ => Random.value);
-        var takenSpots = new List<Vector3>();
+        var kind = _toPour.Dequeue();
+        var rotation = RandomRotation ? Quaternion.Euler(0.0f, 0.0f, Random.Range(0.0f, 360.0f)) : Quaternion.identity;
+        var button = Instantiate(ButtonPrefab, mouth, rotation, transform);
+        button.Setup(kind.Sprite, kind.Holes);
+        button.SortingOrder = _nextSortingOrder++;
+        button.transform.localScale = Vector3.one * Jar.ButtonScale;
 
-        foreach (var kind in kinds)
-        {
-            var spot = FindSpot(takenSpots);
-            takenSpots.Add(spot);
-
-            var rotation = RandomRotation ? Quaternion.Euler(0.0f, 0.0f, Random.Range(0.0f, 360.0f)) : Quaternion.identity;
-            var button = Instantiate(ButtonPrefab, Table.bounds.center, rotation, transform);
-            button.Setup(kind.Sprite, kind.Holes);
-            button.SortingOrder = _nextSortingOrder++;
-
-            // Buttons grow out of the middle of the table as they slide to their spot
-            button.transform.localScale = Vector3.zero;
-            button.SlideTo(spot, SpillDuration);
-
-            if (IsWanted(button)) _wantedTotal++;
-        }
+        var landing = (Vector2)mouth + Random.insideUnitCircle * PourSpread;
+        button.SlideTo(Table.ClosestPoint(landing), PourDuration);
     }
 
-    private Vector3 FindSpot(List<Vector3> takenSpots)
+    private void StartSorting()
     {
-        var area = Table.bounds;
-
-        if (MessyPile)
-        {
-            // A heap around the middle of the table, the buttons are free to cover each other
-            var offset = new Vector3(Random.Range(-0.5f, 0.5f) * area.size.x, Random.Range(-0.5f, 0.5f) * area.size.y);
-            return area.center + offset * PileSize;
-        }
-
-        // Tries a few random spots and keeps the one farthest from the other buttons, which
-        // spreads them out evenly without needing a grid
-        var bestSpot = area.center;
-        var bestDistance = -1.0f;
-
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            var spot = new Vector3(Random.Range(area.min.x, area.max.x), Random.Range(area.min.y, area.max.y));
-            var distance = takenSpots.Select(v => Vector3.Distance(v, spot)).DefaultIfEmpty(0.0f).Min();
-            if (distance <= bestDistance) continue;
-
-            bestSpot = spot;
-            bestDistance = distance;
-        }
-
-        return bestSpot;
+        HintLabel.CrossFadeAlpha(0.0f, 0.3f, false);
+        Dragger.enabled = true;
+        Timer.Run();
     }
 
-    private bool IsWanted(SortingButton button)
+    private bool IsWanted(int holes)
     {
-        return button.Holes != UnwantedHoleCount;
+        return holes != UnwantedHoleCount;
     }
 
     private void HandlePickUp(SortingButton button)
@@ -165,7 +144,7 @@ public class ButtonSortingGame : MonoBehaviour
             return;
         }
 
-        if (!IsWanted(button))
+        if (!IsWanted(button.Holes))
         {
             // The jar spits the button back to where it was taken from
             button.SlideTo(_pickUpPosition, SlideDuration);
@@ -183,6 +162,15 @@ public class ButtonSortingGame : MonoBehaviour
 
         Timer.Stop();
         Dragger.enabled = false;
+        StartCoroutine(Finish());
+    }
+
+    // The lid goes back on the jar before the puzzle counts as solved
+    private IEnumerator Finish()
+    {
+        ShowHint(SolvedHint, stay: true);
+        yield return new WaitForSeconds(SolvedDelay);
+        Spill.CloseLid();
         OnSolved.Invoke();
     }
 
@@ -202,12 +190,12 @@ public class ButtonSortingGame : MonoBehaviour
         Invoke(nameof(Restart), RestartDelay);
     }
 
-    private void ShowHint(string text)
+    private void ShowHint(string text, bool stay = false)
     {
         HintLabel.text = text;
-        // Shown at once, then it fades away on its own
         HintLabel.canvasRenderer.SetAlpha(1.0f);
-        HintLabel.CrossFadeAlpha(0.0f, HintDuration, false);
+        // Fading to the alpha it already has stops any earlier fade, so the hint stays
+        HintLabel.CrossFadeAlpha(stay ? 1.0f : 0.0f, HintDuration, false);
     }
 
     private void UpdateProgress()

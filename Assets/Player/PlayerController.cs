@@ -11,8 +11,19 @@ public class PlayerController : MonoBehaviour
     public SpriteRenderer Renderer;
     [SerializeField] public Dictionary<MoveDirection, Sprite> MovementSprites;
 
+    [Header("Walk Animation")]
+    public float AnimationFps = 6.5f;
+    public bool InsertIdleBetweenSteps = true;
+    public Sprite[] WalkDownFrames;
+    public Sprite[] WalkUpFrames;
+    public Sprite[] WalkLeftFrames;
+    public Sprite[] WalkRightFrames;
+
     private Rigidbody2D _rigidbody;
     private InputAction _moveAction;
+    private MoveDirection _currentDirection = MoveDirection.Down;
+    private float _animTimer = 0.0f;
+    private bool _wasMoving = false;
 
     void Start()
     {
@@ -27,7 +38,15 @@ public class PlayerController : MonoBehaviour
 
         if (vector.sqrMagnitude < Mathf.Epsilon)
         {
-            // Keep the existing sprite when the character is not moving
+            if (_wasMoving)
+            {
+                _wasMoving = false;
+                _animTimer = 0.0f;
+                if (MovementSprites != null && MovementSprites.TryGetValue(_currentDirection, out var idleSprite))
+                {
+                    Renderer.sprite = idleSprite;
+                }
+            }
             return;
         }
 
@@ -37,9 +56,67 @@ public class PlayerController : MonoBehaviour
             vector.y > 0 ? MoveDirection.Up : MoveDirection.Down
         );
 
-        if (MovementSprites.TryGetValue(direction, out var sprite))
+        if (!_wasMoving || direction != _currentDirection)
+        {
+            _currentDirection = direction;
+            _animTimer = 0.0f;
+            _wasMoving = true;
+        }
+        else
+        {
+            _animTimer += Time.fixedDeltaTime * Mathf.Max(0.1f, AnimationFps);
+        }
+
+        var frames = GetWalkFrames(direction);
+        if (frames != null && frames.Length > 0)
+        {
+            Sprite idleSprite = null;
+            bool hasIdle = InsertIdleBetweenSteps
+                && MovementSprites != null
+                && MovementSprites.TryGetValue(direction, out idleSprite)
+                && idleSprite != null;
+
+            Sprite nextSprite;
+            if (hasIdle && frames.Length == 2)
+            {
+                // Classic 4-step RPG cycle: Step 1 -> Idle -> Step 2 -> Idle
+                int step = Mathf.FloorToInt(_animTimer) % 4;
+                nextSprite = step switch
+                {
+                    0 => frames[0],
+                    1 => idleSprite,
+                    2 => frames[1],
+                    _ => idleSprite
+                };
+            }
+            else
+            {
+                int frameIndex = Mathf.FloorToInt(_animTimer) % frames.Length;
+                nextSprite = frames[frameIndex];
+            }
+
+            if (nextSprite != null)
+            {
+                Renderer.sprite = nextSprite;
+                return;
+            }
+        }
+
+        if (MovementSprites != null && MovementSprites.TryGetValue(direction, out var sprite))
         {
             Renderer.sprite = sprite;
         }
+    }
+
+    private Sprite[] GetWalkFrames(MoveDirection direction)
+    {
+        return direction switch
+        {
+            MoveDirection.Down => WalkDownFrames,
+            MoveDirection.Up => WalkUpFrames,
+            MoveDirection.Left => WalkLeftFrames,
+            MoveDirection.Right => WalkRightFrames,
+            _ => null
+        };
     }
 }

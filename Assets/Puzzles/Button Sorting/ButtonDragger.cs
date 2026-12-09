@@ -39,6 +39,15 @@ public class ButtonDragger : MonoBehaviour
         pointer.z = 0.0f;
 
         var isPressed = _click.IsPressed();
+
+        // The clock keeps running under the pause menu, but the buttons can't be touched
+        if (PauseMenu.IsOpen)
+        {
+            if (_held != null) Release();
+            _wasPressed = isPressed;
+            return;
+        }
+
         if (isPressed && !_wasPressed) PickUp(pointer);
         if (!isPressed && _held != null) Release();
         _wasPressed = isPressed;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DialogueMachine;
@@ -43,6 +44,10 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     private DialogueManager<DialogueImpl> _dialogue;
     private string _textToReveal = "";
     private float _revealIndex = 0;
+    private bool _initialized = false;
+
+    private SimpleDialogueNode _currentSimpleNode = null;
+    private bool _usingSimpleDialogue = false;
 
     [AutoStaticsCleanup] public static DialogueGui Instance { get; private set; } = null;
 
@@ -85,6 +90,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         {
             // If we are currently revealing text, the continue button skips the animation
             _revealIndex = _textToReveal.Length;
+            return;
         }
         else if (_state == State.ShowingText)
         {
@@ -93,6 +99,10 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
             if (_dialogue.Options is { }) SetState(State.WaitingForChoice);
             else _dialogue.Update(null);
         }
+
+        // Otherwise go to the next line of DialogueMachine dialogue
+        if (_dialogue.IsAborted) SetState(State.Inactive);
+        else _dialogue.Update(null);
     }
 
     private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)\/(\w+)\/$");
@@ -125,7 +135,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         SetState(State.RevealingText);
     }
 
-    protected void ShowSprite(string character, string spriteName)
+    protected void ShowSprite(string character, string spriteName, Sprite fallbackSprite = null)
     {
         if (spriteName == null && _lastSpritePerCharacter.TryGetValue(character, out var prevSprite))
         {
@@ -133,29 +143,44 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         }
 
         Debug.Log($"Dialogue sprite: {character}::{spriteName ?? "<null>"}");
-        var info = Characters[character];
-        try
+        var sprite = (Sprite)null;
+        var spriteHost = LeftSprite;
+        if (Characters is { } && Characters.TryGetValue(character, out var info))
         {
-            var sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
+            sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
+            spriteHost = info.DisplayPosition switch
+            {
+                CharacterInfo.DisplayPositionType.Left => LeftSprite,
+                CharacterInfo.DisplayPositionType.Right => RightSprite,
+                _ => throw new InvalidEnumArgumentException(nameof(info.DisplayPosition), (int)info.DisplayPosition, typeof(CharacterInfo.DisplayPositionType)),
+            };
+        }
+
+        if (sprite == null && fallbackSprite != null) sprite = fallbackSprite;
+
+        if (sprite != null)
+        {
             if (spriteName is { }) _lastSpritePerCharacter[character] = spriteName;
 
-            (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
+            spriteHost.sprite = sprite;
         }
-        catch (KeyNotFoundException)
+
+        if (LeftSprite != null)
         {
-            Debug.LogWarning($"Invalid sprite name {character}::{spriteName}");
+            LeftSprite.sprite = fallbackSprite;
+            LeftSprite.enabled = fallbackSprite != null;
         }
     }
 
     private static readonly Regex _characterNameInLabel = new Regex(@"^npc_(\w+)");
 
-    public void StartDialogue(string label)
+    public void StartDialogue(string label, Sprite fallbackSprite = null)
     {
         _lastSpritePerCharacter.Clear();
 
         if (_characterNameInLabel.Match(label) is { Success: true } match)
         {
-            ShowSprite(match.Groups[1].Value, null);
+            ShowSprite(match.Groups[1].Value, null, fallbackSprite);
         }
 
         ShowSprite("player", null);
@@ -249,11 +274,12 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                 }
                 break;
         }
-
     }
 
     void Update()
     {
+        if (PauseMenu.IsOpen) return;
+
         if (_state == State.WaitingForChoice && _dialogue.IsAborted)
         {
             SetState(State.Inactive);
