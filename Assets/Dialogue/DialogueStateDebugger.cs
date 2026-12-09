@@ -8,8 +8,10 @@ public class DialogueStateDebugger : MonoBehaviour
 {
     public GameObject BooleanFlagTemplate;
     public GameObject EnumFlagTemplate;
+    public GameObject TeleportTemplate;
 
     private readonly List<Action> _updateCallbacks = new();
+    private readonly List<GameObject> _teleportElements = new();
 
     public void Toggle()
     {
@@ -20,14 +22,15 @@ public class DialogueStateDebugger : MonoBehaviour
     {
         BooleanFlagTemplate.SetActive(false);
         EnumFlagTemplate.SetActive(false);
+        TeleportTemplate.SetActive(false);
 
         var container = BooleanFlagTemplate.transform.parent;
 
         var state = DialogueState.GetInstance();
-        foreach (var (name, flag) in state.GetAllFlags())
+        foreach (var flag in state.GetAllFlags())
         {
             var input = Instantiate(BooleanFlagTemplate);
-            input.transform.Find("Label").GetComponent<TextMeshProUGUI>().text = name[2..];
+            input.transform.Find("Label").GetComponent<TextMeshProUGUI>().text = flag.Name[2..];
             var checkbox = input.transform.Find("Toggle").GetComponent<Toggle>();
             input.transform.SetParent(container, false);
 
@@ -67,8 +70,37 @@ public class DialogueStateDebugger : MonoBehaviour
         addEnumTemplate("player_voice", () => state.Machine.s_player_voice, v => state.Machine.s_player_voice = v);
     }
 
+    void OnEnable()
+    {
+        UpdateTeleportButtons();
+    }
+
+    private void UpdateTeleportButtons()
+    {
+        foreach (var button in _teleportElements) Destroy(button);
+        _teleportElements.Clear();
+
+        var teleports = FindObjectsByType<SceneTransition>();
+        foreach (var teleport in teleports)
+        {
+            var element = Instantiate(TeleportTemplate);
+            _teleportElements.Add(element);
+
+            element.transform.SetParent(TeleportTemplate.transform.parent, true);
+            element.transform.Find("Label").GetComponent<TextMeshProUGUI>().text = teleport.gameObject.name;
+
+            element.transform.GetComponentInChildren<Button>().onClick.AddListener(() =>
+            {
+                if (teleport == null) return;
+                teleport.HandleArrival();
+            });
+
+        }
+    }
+
     void Update()
     {
         foreach (var callback in _updateCallbacks) callback();
     }
 }
+

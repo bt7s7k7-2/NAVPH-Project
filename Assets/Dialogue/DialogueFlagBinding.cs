@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -5,27 +7,65 @@ using UnityEngine;
 /// </summary>
 public class DialogueFlagBinding : MonoBehaviour
 {
-    // TODO: Check multiple flags to handle showing an object only when required while also removing it when picked up
     public string Flag;
-    public bool ActiveState;
+    public enum ActiveStateType { Ignore, ActiveWhenTrue, ActiveWhenFalse };
+    public ActiveStateType ActiveState;
 
-    private DialogueState.FlagReference _flagState => DialogueState.GetInstance().GetFlag(Flag);
+    [Serializable]
+    public class AdditionalCondition
+    {
+        public string Flag;
+        public bool ActiveState;
+    }
+
+    public List<AdditionalCondition> AdditionalConditions;
+
+    private static bool GetRequiredBooleanState(ActiveStateType state) => state switch
+    {
+        ActiveStateType.ActiveWhenTrue => true,
+        ActiveStateType.ActiveWhenFalse => false,
+        _ => throw new ArgumentException("No expected boolean for state: " + state, nameof(state)),
+    };
+
+    private DialogueState.FlagReference FlagState => DialogueState.GetInstance().GetFlag(Flag);
+
+    private void UpdateActiveState()
+    {
+        if (ActiveState == ActiveStateType.Ignore) return;
+
+        if (FlagState.Value != GetRequiredBooleanState(ActiveState))
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        foreach (var condition in AdditionalConditions)
+        {
+            var flag = DialogueState.GetInstance().GetFlag(condition.Flag);
+            if (flag.Value != condition.ActiveState)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+        }
+
+        gameObject.SetActive(true);
+    }
 
     void Start()
     {
-        if (_flagState.Value != ActiveState)
-        {
-            gameObject.SetActive(false);
-        }
+        DialogueState.GetInstance().OnFlagChange += UpdateActiveState;
+        UpdateActiveState();
+    }
+
+    void OnDestroy()
+    {
+        DialogueState.GetInstance().OnFlagChange -= UpdateActiveState;
     }
 
     public void SetFlag(bool state)
     {
-        _flagState.Value = state;
-
-        if (state != ActiveState)
-        {
-            gameObject.SetActive(false);
-        }
+        FlagState.Value = state;
+        UpdateActiveState();
     }
 }

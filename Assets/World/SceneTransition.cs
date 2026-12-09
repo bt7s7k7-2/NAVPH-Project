@@ -1,7 +1,7 @@
 using System;
 using Unity.Scripting.LifecycleManagement;
-using UnityEditor;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public partial class SceneTransition : MonoBehaviour
 {
-    public SceneAsset TargetScene;
+    public string TargetScene;
     /// <summary>
     /// <c>SceneTransition</c> component in the target scene to link to (game object name).
     /// </summary>
@@ -21,20 +21,33 @@ public partial class SceneTransition : MonoBehaviour
     /// to offset the arrival position so they don't arrive inside a wall.
     /// </summary>
     public Vector2 ArrivalOffset;
+    public UnityEvent OnArrival;
 
     void Start()
     {
         if (_receivingPoint != gameObject.name) return;
         _receivingPoint = null;
 
+        HandleArrival();
+    }
+
+    public void HandleArrival()
+    {
         var player = FindAnyObjectByType<PlayerController>();
         player.transform.position = transform.position + (Vector3)ArrivalOffset;
+        OnArrival.Invoke();
     }
 
     public void Transfer()
     {
-        SceneManager.LoadScene(TargetScene.name);
+        SceneManager.LoadScene(TargetScene);
         if (!String.IsNullOrEmpty(TargetPoint)) _receivingPoint = TargetPoint;
+    }
+
+    public async void TransferAfterDelay(float delay)
+    {
+        await Awaitable.WaitForSecondsAsync(delay);
+        Transfer();
     }
 
     [AutoStaticsCleanup] protected static string _receivingPoint = null;

@@ -107,9 +107,9 @@ RectTransform:
   - {fileID: 3673156924027651513}
   m_Father: {fileID: 7717758200303536532}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -226, y: -464}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 325, y: 30}
   m_SizeDelta: {x: 650, y: 0}
   m_Pivot: {x: 1, y: 0}
 --- !u!222 &1224697531928712471

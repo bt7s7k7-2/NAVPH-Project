@@ -270,6 +270,8 @@ GameObject:
   - component: {fileID: 107318714}
   - component: {fileID: 107318713}
   - component: {fileID: 107318712}
+  - component: {fileID: 107318717}
+  - component: {fileID: 107318716}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -364,7 +366,31 @@ MonoBehaviour:
       m_Calls: []
   OnSolved:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 107318717}
+        m_TargetAssemblyTypeName: DialogueFlagBinding, Game
+        m_MethodName: SetFlag
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 107318716}
+        m_TargetAssemblyTypeName: SceneTransition, Game
+        m_MethodName: Transfer
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
   OnFailed:
     m_PersistentCalls:
       m_Calls: []
@@ -427,6 +453,39 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &107318716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 107318711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbbc859afd7ead52a85e053569164a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SceneTransition
+  TargetScene: House
+  TargetPoint: ButtonSortingTable
+  ArrivalOffset: {x: 0, y: 0}
+  OnArrival:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &107318717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 107318711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08918aee63c69f35c821bd7f3f109ef1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagBinding
+  Flag: s_jar_sorted
+  ActiveState: 0
+  AdditionalConditions: []
 --- !u!1 &252648410
 GameObject:
   m_ObjectHideFlags: 0
@@ -1716,7 +1775,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

@@ -28,15 +28,15 @@ public class ReputationHud : MonoBehaviour
     private void Awake()
     {
         BuildUi();
-        GameProgress.OnReputationChanged += HandleReputationChanged;
+        DialogueState.GetInstance().OnReputationChanged += HandleReputationChanged;
         SceneManager.sceneLoaded += HandleSceneLoaded;
         UpdateVisibility();
-        RefreshLabel(GameProgress.Reputation, 0);
+        RefreshLabel(DialogueState.GetInstance().Machine.s_reputation, 0);
     }
 
     private void OnDestroy()
     {
-        GameProgress.OnReputationChanged -= HandleReputationChanged;
+        DialogueState.GetInstance().OnReputationChanged -= HandleReputationChanged;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
@@ -84,7 +84,7 @@ public class ReputationHud : MonoBehaviour
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         UpdateVisibility();
-        RefreshLabel(GameProgress.Reputation, 0);
+        RefreshLabel(DialogueState.GetInstance().Machine.s_reputation, 0);
     }
 
     private void UpdateVisibility()

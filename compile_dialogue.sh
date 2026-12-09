@@ -23,6 +23,6 @@ cat >Temp/DialogueImpl/DialogueImpl.csproj <<EOF
 
 </Project>
 EOF
-ucpem run @/DialogueMachine+cli Assets/Dialogue/script.dlm Temp/DialogueImpl/dialogue.cs
+ucpem run @/DialogueMachine+cli Assets/Dialogue/script.dlm Temp/DialogueImpl/dialogue.cs --contextType=IContext
 (cd Temp/DialogueImpl/ && dotnet build -c Debug)
 cp Temp/DialogueImpl/bin/Debug/netstandard2.1/DialogueImpl.{dll,pdb} Assets/Plugins

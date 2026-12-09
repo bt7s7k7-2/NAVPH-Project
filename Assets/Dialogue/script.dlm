@@ -1,3 +1,26 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Common state
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+ON INIT
+    public interface IContext {
+        void ChangeReputation(ref int reputation, int delta);
+        void NotifyFlagChange();
+        void StartPuzzle(string name);
+    }
+
+STATE s_reputation DEFAULT (int)100
+ON INIT private const int MINOR_SNITCH_PENALTY = -25;
+ON INIT private const int MEDIUM_SNITCH_PENALTY = -50;
+ON INIT private const int MAJOR_SNITCH_PENALTY = -75;
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Intro
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 STATE s_teddy_broken DEFAULT (bool)false
 
 npc_teddy:
@@ -28,6 +51,8 @@ npc_teddy:
     \ [Doors to the room slowly creak open, light shines through them.]
 
     RUN s_teddy_broken = true
+    RUN ctx.NotifyFlagChange()
+
     HALT
 
     // You can freely choose if you want to go out now or however you want, you can now interact with items, such as taking scissors, needle, thread. Or try interacting with the sewing machine in which you can’t make anything yet- reason: it gives advantage to a more interested person that takes their time to check things out, as they’ll have it easier to find it when they need it
@@ -58,6 +83,13 @@ npc_jar:
 
     IF s_jar_sorted {
         GOTO after_jar_sorted
+    }
+
+    IF s_jar_received {
+        c_jar
+        \ “What are you waiting for?” /J1/
+        \ “I gave you a task. Do it.” /J5/
+        HALT
     }
 
     c_player
@@ -96,38 +128,13 @@ npc_jar:
         BREAK
     }
 
-    c_notImplemented
-    \ [By interacting with the jar you put it in your inventory.]
+    c_jar
+    \ [He hands you a jar filled with buttons.]
+
+    c_player
+    \ [You put the jar in your inventory.]
     RUN s_jar_received = true
-
-
-placeholder_jar_sorted:
-    c_notImplemented
-    \ [Sorting minigame is not connected; imagine solving it and select how you've done.]
-
-    RUN s_jar_sorted = true
-
-    CHOICE {
-        c_player * Sorted correctly
-        RUN s_jar_sorted_incorrectly = false
-        RUN s_jar_buttons_stolen = false
-        BREAK
-
-
-        c_player * Sorted incorrectly
-        RUN s_jar_sorted_incorrectly = true
-        RUN s_jar_buttons_stolen = false
-        BREAK
-
-
-        c_player * Buttons stolen
-        RUN s_jar_sorted_incorrectly = false
-        RUN s_jar_buttons_stolen = true
-        BREAK
-    }
-
-    c_notImplemented
-    \ [Your choice has been saved.]
+    RUN ctx.NotifyFlagChange()
 
     HALT
 
@@ -139,7 +146,7 @@ after_jar_sorted:
     CHOICE {
         c_player * *never mind* /U3/
         // if you know u made a mistake, you can just say never mind and go back or do whatever.
-        GOTO placeholder_jar_sorted
+        HALT
 
 
         c_player * *give jar of buttons* /U3/
@@ -148,10 +155,8 @@ after_jar_sorted:
     IF s_jar_sorted_incorrectly {
         // <if you sort the buttons wrong and give him unwanted ones:>
         c_jar
-        \ “you really thought I wouldn’t notice? Fix it.” /J3/
-        c_notImplemented
-        \ [You go to your house again and fix it.]
-        GOTO placeholder_jar_sorted
+        \ “You really thought I wouldn’t notice? Fix it.” /J3/
+        HALT
     }
 
     IF s_jar_buttons_stolen {
@@ -171,6 +176,7 @@ after_jar_sorted:
     \ “...” /J1/
     // Doesn’t respond
     RUN s_jar_story_finished = true
+    RUN ctx.NotifyFlagChange()
     HALT
 
 
@@ -193,6 +199,13 @@ npc_pin:
 
     IF s_pin_ear_retrieved {
         GOTO after_ear_retrieved
+    }
+
+    IF s_pin_quest_given {
+        c_pin
+        \ “What's up? You are working on it, I hope?” /J1/
+        \ “Don’t take too long please.” /J5/
+        HALT
     }
 
     // After that, you can go further and talk with another npc, Pin, the bunny with one ear. Once you interact with him:
@@ -219,11 +232,8 @@ npc_pin:
     \ “Thank you. Don’t take too long please.”
     \ “Also, just so you don’t forget the shape of my ear, here’s a photo of myself, I haven’t changed much.”
 
-    c_notImplemented
-    \ [The puzzle is not connected. Imagine solving it.]
-
     RUN s_pin_quest_given = true
-    RUN s_pin_ear_retrieved = true
+    RUN ctx.NotifyFlagChange()
 
     HALT
     // You may now go and check the bushes one by one. You do so by walking completely in front of a bush, an “E” should appear once you’re close enough. Just press it and it either tells you “nothing here” or “found fabric!”. If we have time we can also put an easter egg in one of these bushes, or something secret that hints at lore.
@@ -253,7 +263,7 @@ after_ear_retrieved:
 
         CHOICE {
             c_player * “Yeah, I’m a bit worried too... he talked a lot about his ex. Is there anything I can do to help him?”
-
+            WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
             GROUP pin_reattach_ear_cutscene {
                 c_notImplemented
                 \ [Pin completed filling his ear. He was just holding the ear you made for him until now, inspecting it or just waving it around. Right now, Pin starts putting his ear onto his head. He takes out a needle and a thread, and starts sewing it onto his head himself.]
@@ -296,7 +306,7 @@ after_ear_retrieved:
 
 
             c_player * “Nothing in particular, just mentioned some things about his ex.”
-
+            WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
             CALL pin_reattach_ear_cutscene
 
             c_pin \ “Yeah he didn’t change a single bit, i see. What more did he tell you? I just want to know if his problems are still the same.”
@@ -304,7 +314,7 @@ after_ear_retrieved:
 
 
             c_player * “He seems to talk a lot about his hate for two-hole buttons and how it’s related to his ex... but you already know, right?”
-
+            WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
             CALL pin_reattach_ear_cutscene
 
             c_pin \ “Ah, classic. His ex was... something. Did he tell you exactly what happened? I need to make sure you’re on the same page as me, so i don’t accidentally spill out something I shouldn’t.”
@@ -323,6 +333,7 @@ after_ear_retrieved:
 
 
             c_player * “It didn’t bother me, but he mentioned a few questionable things about his ex.”
+            WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
             CALL pin_reattach_ear_cutscene
             c_pin \ “Questionable things? Like what?”
             BREAK
@@ -341,6 +352,7 @@ after_ear_retrieved:
     CHOICE {
         c_player
         * “Well, he told me that his hatred for buttons with two holes comes from his past. He dated someone who used to steal these buttons from him, just to buy some crack i think.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MEDIUM_SNITCH_PENALTY)
         c_player
         \ “He seemed pretty stressed about it. Seems like he’s still paranoid about someone stealing his buttons.”
         c_pin
@@ -351,6 +363,7 @@ after_ear_retrieved:
 
 
         c_player * “He didn’t go much into detail... All he talked about was just how his ex used to steal his buttons.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MEDIUM_SNITCH_PENALTY)
         c_pin
         \ “That’s all? I see. Thank you.”
         \ “Oh and as for some information for you, Zip might need some help too.”
@@ -370,6 +383,7 @@ after_ear_retrieved:
     \ [Pin finished sewing on his ear. You didn’t dare to say a thing.]
 
     RUN s_pin_story_finished = true
+    RUN ctx.NotifyFlagChange()
     HALT
 
     // Right now, you can go further in the world if you want.
@@ -383,12 +397,17 @@ after_ear_retrieved:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 STATE s_zip_story_finished DEFAULT (bool)false
+STATE s_zip_puzzle_solved DEFAULT (bool)false
 
 npc_zip:
-    IF s_pin_story_finished {
+    IF s_zip_story_finished {
         c_zip
         \ “...”
         HALT
+    }
+
+    IF s_zip_puzzle_solved {
+        GOTO after_zip_puzzle
     }
 
     c_zip
@@ -404,13 +423,19 @@ npc_zip:
     c_zip
     \ “Please be careful... it feels connected to everything.”
 
-    c_notImplemented
-    \ [The puzzle is not connected. Imagine solving it.]
+    c_player
+    \ [You lower down to Zip’s level and inspect his stuck zipper.]
+    \
+
+    RUN ctx.StartPuzzle("Stuck Zipper")
+    HALT
 
     // You lower down to Zip’s level, and inspect his stuck zipper while trying to figure out the manual’s step-by-step guide to unstucking this zipper. In the puzzle, tha manual is on the left side of the puzzle. You can flip through it’s pages where each step is shown with a simple drawing. The first page shows arrows that seem to be spinning/going in circles. You follow this step on the right side of the puzzle, where Zip is waiting for you to start your first step. You hold the left mouse button on Zip’s zipper and pull it in circles, as shown in the manual.
     // idea: theres also a small number at the bottom of the page, but it doesn’t seem to be the pages number. It’s supposed to be the amount of times you’re supposed to make the shown move.
     // after you’ve done the first step, you flip the page of the manual, and do what is shown. Same with each step, there’s four steps in total. With each step, you manage to get the zipper lower and lower, unstucking it. To make this harder, with each wrong move, you get punished. Zip’s nerves are connected to the zipper. He twitches whenever you make the wrong move. Make three wrong moves and the zipper tears all the way down, spilling Zip's fillings and insides. When they spill, you have to stuff them back into Zip.
     // Once you’re done with this, Zip thanks you:
+
+after_zip_puzzle:
     c_zip
     \ “Thank you... I really thought I’d stay like this forever.”
     \ “I wanted to change my old filling. It was getting heavy. Now I finally can.”
@@ -435,6 +460,7 @@ npc_zip:
 
 
         c_player * “In the middle of talking he just started sewing the new ear onto himself. He didn’t even flinch.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
         c_zip \ “He sewed it on right in front of you? ... He used to hate needles. I didn’t know he changed that much.”
         BREAK
     }
@@ -445,11 +471,13 @@ npc_zip:
 
     CHOICE {
         c_player * “He asked a few things about Jar.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
         c_zip \ “I knew it... he always gets like this when he’s worried. What exactly did he want to know?”
         BREAK
 
 
         c_player * “He mostly just wanted the ear fixed.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
         c_zip \ “Really? That doesn’t sound like him. He usually asks more.”
         BREAK
 
@@ -466,6 +494,7 @@ npc_zip:
     c_player
     CHOICE {
         * “He didn’t say anything bad about you, we mostly talked about Jar. He wanted to know everything, but didn’t say much about himself.”
+        WITH EFFECT ctx.ChangeReputation(ref s_reputation, MINOR_SNITCH_PENALTY)
         c_zip \ “He talked about himself much more before.”
         c_player \ “Actually? He really doesn’t seem to be type. He barely even told me how he lost the ear.”
         c_zip \ “Oh yes the ear... He always mentions it, never actually tells why. Maybe he told you more, please let me know... I feel pushed away.”
@@ -512,6 +541,8 @@ npc_zip:
     \ “But don’t worry. He’ll probably like you more than he likes me.”
 
     RUN s_zip_story_finished = true
+    RUN ctx.NotifyFlagChange()
+
     HALT
 
     // After this conversation, you can either go find a box of voiceboxes somewhere around Zip, or go further as Zip told you. You can find the voiceboxes anytime after he told you about them, but when you’ll be fixing your teddy, the game will tell you that you’re still missing a piece. When you go further, you see Loom standing there in a dark forest, almost blending in. Once you interact with him:
@@ -553,6 +584,8 @@ npc_loom:
         * Snitched, but replaced voicebox.
         WITH EFFECT s_player_voice = VoiceBoxState.Replaced
     }
+
+    RUN ctx.NotifyFlagChange()
 
     IF s_player_voice is not VoiceBoxState.Missing {
         // <Loom part if you didn’t snitch:>
@@ -628,6 +661,7 @@ npc_loom:
 
     RUN s_loom_quest_given = true
     RUN s_eye_retrieved = true
+    RUN ctx.NotifyFlagChange()
 
     HALT
 
@@ -714,6 +748,8 @@ after_eye_retrieved:
         WITH EFFECT s_teddy_right_voice_box = false
     }
 
+    RUN ctx.NotifyFlagChange()
+
     IF s_player_voice is not VoiceBoxState.Missing {
         c_loom
         \ “I feel like you’ve made the right choice.”
@@ -770,6 +806,7 @@ after_eye_retrieved:
     }
 
     RUN s_loom_story_finished = true
+    RUN ctx.NotifyFlagChange()
 
     HALT
 
