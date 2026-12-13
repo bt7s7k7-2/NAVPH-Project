@@ -688,11 +688,16 @@ MonoBehaviour:
   RestartDelay: 1.5
   PlushGutsPrefab: {fileID: 100004, guid: 983ba8b65dd60d84583c56ee34dc52cd, type: 3}
   GutsSpillCount: 5
-  GutsSprites: []
+  GutsStuffingTimeLimit: 10
+  GutsSprites:
+  - {fileID: 21300000, guid: a1b2c3d4e5f64789a0b1000000000022, type: 3}
+  - {fileID: 21300000, guid: a1b2c3d4e5f64789a0b1000000000023, type: 3}
+  - {fileID: 21300000, guid: a1b2c3d4e5f64789a0b1000000000024, type: 3}
   EnableGutsSpillOnFail: 1
   PlushieRenderer: {fileID: 900000097}
   PlushieNormalSprite: {fileID: 21300000, guid: 0b0672c032ea56d49b0bb483e9e04943, type: 3}
   PlushieTiltedSprite: {fileID: 21300000, guid: 4ef44ef49cc0ae341bb463275c4ec894, type: 3}
+  PlushieBloodySprite: {fileID: 21300000, guid: a1b2c3d4e5f64789a0b1000000000021, type: 3}
   PatternDisplaySprite: {fileID: 900000050}
   PageFlipDuration: 0.36
   ZipperPull: {fileID: 900000031}
@@ -755,7 +760,7 @@ MonoBehaviour:
     - {x: 0.18, y: -0.38}
     PatternSprite: {fileID: 21300000, guid: 51f2f5761ebc6671f2d6cbc7e792cd35, type: 3}
     RequiredStrokes: 2
-    PassThresholdOverride: 0
+    PassThresholdOverride: 0.58
   - Name: Wave
     Points:
     - {x: -0.027, y: 0.366}
@@ -787,7 +792,7 @@ MonoBehaviour:
     - {x: -0.16, y: 0.4}
     PatternSprite: {fileID: 21300000, guid: 4889ec2c8efe248e65c34a085c82b351, type: 3}
     RequiredStrokes: 1
-    PassThresholdOverride: 0
+    PassThresholdOverride: 0.55
   OnStageCompleted:
     m_PersistentCalls:
       m_Calls: []
@@ -846,7 +851,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb464c567c54bb544a9f207c263983c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::CountdownTimer
-  Duration: 60
+  Duration: 10
   Label: {fileID: 900000076}
   PenaltyColor: {r: 1, g: 0.3, b: 0.35, a: 1}
   PenaltyFlashDuration: 0.8
@@ -1454,7 +1459,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &900000076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1475,7 +1480,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1:00
+  m_text: 0:10
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1bfc55f5c7006214e8e52ddc9cc93fb5, type: 2}
   m_sharedMaterial: {fileID: -1166833376206393770, guid: 1bfc55f5c7006214e8e52ddc9cc93fb5, type: 2}

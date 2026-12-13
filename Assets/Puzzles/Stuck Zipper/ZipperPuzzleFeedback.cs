@@ -67,6 +67,12 @@ public class ZipperPuzzleFeedback : MonoBehaviour
         if (!IsSolved) ShowHint("Time's up!", fadeOut: true);
     }
 
+    public void MarkStuffingTimeUp(bool steppedBack)
+    {
+        if (!IsSolved)
+            ShowHint(steppedBack ? "Too slow! Back one pattern!" : "Too slow! Try again!", fadeOut: true);
+    }
+
     private void ShowHint(string text, bool fadeOut)
     {
         HintLabel.text = text;

@@ -33,11 +33,13 @@ public class ZipperPuzzleController : MonoBehaviour
     [Header("Plushie & Stuffing Spill")]
     public PlushGutsDraggable PlushGutsPrefab;
     [Range(1, 10)] public int GutsSpillCount = 5;
+    public float GutsStuffingTimeLimit = 10f;
     public Sprite[] GutsSprites;
     public bool EnableGutsSpillOnFail = true;
     public SpriteRenderer PlushieRenderer;
     public Sprite PlushieNormalSprite;
     public Sprite PlushieTiltedSprite;
+    public Sprite PlushieBloodySprite;
 
     [Header("Pattern Book Display")]
     public SpriteRenderer PatternDisplaySprite;
@@ -78,6 +80,8 @@ public class ZipperPuzzleController : MonoBehaviour
     private float _currentZipperProgress;
     private float _defaultPassThreshold;
     private int _completedStrokesInStage;
+    private int _highestStageReached;
+    private bool _hasFailedOnce;
     private int _remainingGuts;
     private int _totalSpilledGuts;
     private readonly List<PlushGutsDraggable> _gutsPool = new List<PlushGutsDraggable>();
@@ -103,6 +107,8 @@ public class ZipperPuzzleController : MonoBehaviour
 
         CurrentStageIndex = 0;
         CompletedStages = 0;
+        _highestStageReached = 0;
+        _hasFailedOnce = false;
         _completedStrokesInStage = 0;
         IsSolved = false;
         IsWaitingForGuts = false;
@@ -119,31 +125,75 @@ public class ZipperPuzzleController : MonoBehaviour
         PatternDisplaySprite.transform.localScale = _patternSpriteBaseScale;
         PatternDisplaySprite.color = Color.white;
 
-        SetPlushieTilted(false);
+        SetPlushieStuffingState(false);
         SetZipperProgressImmediate(0f);
         SetLineColor(LinePainter.Renderer, DrawingColor);
         LoadStage(0);
-        Timer.Run();
+        StopAndHideTimer();
     }
 
     private void HandleTimeUp()
     {
-        if (IsSolved) return;
+        if (IsSolved || !IsWaitingForGuts) return;
 
         StopAllCoroutines();
         _zipperRoutine = null;
         _strokeFeedbackRoutine = null;
         IsWaitingForGuts = false;
+        _remainingGuts = 0;
+        _totalSpilledGuts = 0;
 
+        StopAndHideTimer();
         LinePainter.Clear();
         LinePainter.AllowDrawing = false;
         ClearCompletedStroke();
+        _completedStrokesInStage = 0;
         foreach (var guts in _gutsPool) guts.HideImmediate();
 
-        SetPlushieTilted(false);
-        Feedback.MarkTimeUp();
-        OnPuzzleFailed.Invoke();
-        Invoke(nameof(Begin), RestartDelay);
+        SetPlushieStuffingState(false);
+        _strokeFeedbackRoutine = StartCoroutine(StepBackStageRoutine(fromTimeUp: true));
+    }
+
+    private IEnumerator StepBackStageRoutine(bool fromTimeUp)
+    {
+        LinePainter.AllowDrawing = false;
+
+        int minAllowedStage = Mathf.Max(0, _highestStageReached - 1);
+        int previousStage = Mathf.Max(minAllowedStage, CurrentStageIndex - 1);
+        bool steppedBack = previousStage < CurrentStageIndex;
+
+        CurrentStageIndex = previousStage;
+        CompletedStages = previousStage;
+
+        int totalStages = Mathf.Max(1, Patterns.Count);
+        float progress = Mathf.Clamp01((float)CompletedStages / totalStages);
+
+        if (_zipperRoutine != null) StopCoroutine(_zipperRoutine);
+        _zipperRoutine = StartCoroutine(AnimateZipperTo(progress));
+
+        if (fromTimeUp)
+        {
+            Feedback.MarkStuffingTimeUp(steppedBack);
+            yield return new WaitForSeconds(0.6f);
+        }
+        else if (steppedBack)
+        {
+            Feedback.ClearHint();
+            yield return new WaitForSeconds(0.2f);
+        }
+
+        if (steppedBack)
+        {
+            yield return StartCoroutine(FlipPatternPageRoutine(CurrentStageIndex));
+        }
+        else
+        {
+            LoadStage(CurrentStageIndex);
+        }
+
+        SetLineColor(LinePainter.Renderer, DrawingColor);
+        LinePainter.AllowDrawing = true;
+        _strokeFeedbackRoutine = null;
     }
 
     public void HandleDrawingStarted()
@@ -183,6 +233,8 @@ public class ZipperPuzzleController : MonoBehaviour
     {
         if (IsSolved || IsWaitingForGuts) return;
 
+        _hasFailedOnce = true;
+
         if (_strokeFeedbackRoutine != null) StopCoroutine(_strokeFeedbackRoutine);
 
         if (EnableGutsSpillOnFail && _gutsPool.Count > 0)
@@ -193,8 +245,9 @@ public class ZipperPuzzleController : MonoBehaviour
 
             LinePainter.AllowDrawing = false;
             Feedback.SetGutsSpilledPrompt(0, _totalSpilledGuts);
-            SetPlushieTilted(true);
+            SetPlushieStuffingState(true);
             SpillAllGuts(_totalSpilledGuts);
+            StartStuffingTimer();
         }
         else
         {
@@ -218,18 +271,43 @@ public class ZipperPuzzleController : MonoBehaviour
         }
 
         IsWaitingForGuts = false;
-        SetPlushieTilted(false);
+        StopAndHideTimer();
+        SetPlushieStuffingState(false);
         LinePainter.Clear();
-        LinePainter.AllowDrawing = true;
-        Feedback.ClearHint();
-        Feedback.SetStagePrompt(CurrentStageIndex + 1, Patterns.Count, showHint: false);
+        ClearCompletedStroke();
+        _completedStrokesInStage = 0;
+
+        if (_strokeFeedbackRoutine != null) StopCoroutine(_strokeFeedbackRoutine);
+        _strokeFeedbackRoutine = StartCoroutine(StepBackStageRoutine(fromTimeUp: false));
     }
 
-    private void SetPlushieTilted(bool tilted)
+    private void StartStuffingTimer()
     {
-        if (PlushieRenderer == null) return;
-        Sprite target = tilted ? PlushieTiltedSprite : PlushieNormalSprite;
-        if (target != null) PlushieRenderer.sprite = target;
+        if (Timer == null) return;
+        Timer.Duration = Mathf.Max(1f, GutsStuffingTimeLimit);
+        if (Timer.Label != null) Timer.Label.gameObject.SetActive(true);
+        Timer.Run();
+    }
+
+    private void StopAndHideTimer()
+    {
+        if (Timer == null) return;
+        Timer.Stop();
+        if (Timer.Label != null) Timer.Label.gameObject.SetActive(false);
+    }
+
+    private void SetPlushieStuffingState(bool stuffing)
+    {
+        if (PlushieRenderer != null)
+        {
+            Sprite target = stuffing
+                ? (PlushieBloodySprite != null ? PlushieBloodySprite : PlushieTiltedSprite)
+                : (_hasFailedOnce && PlushieTiltedSprite != null ? PlushieTiltedSprite : PlushieNormalSprite);
+            if (target != null) PlushieRenderer.sprite = target;
+        }
+
+        if (ZipperTrackRenderer != null) ZipperTrackRenderer.enabled = !stuffing;
+        if (ZipperPull != null) ZipperPull.gameObject.SetActive(!stuffing);
     }
 
     private void SpawnGutsPool()
@@ -298,7 +376,7 @@ public class ZipperPuzzleController : MonoBehaviour
 
         if (CompletedStages >= totalStages)
         {
-            Timer.Stop();
+            StopAndHideTimer();
             Feedback.MarkSolved(totalStages);
         }
         else
@@ -322,6 +400,7 @@ public class ZipperPuzzleController : MonoBehaviour
         else
         {
             CurrentStageIndex = CompletedStages;
+            _highestStageReached = Mathf.Max(_highestStageReached, CurrentStageIndex);
             yield return StartCoroutine(FlipPatternPageRoutine(CurrentStageIndex));
             LinePainter.AllowDrawing = true;
         }
