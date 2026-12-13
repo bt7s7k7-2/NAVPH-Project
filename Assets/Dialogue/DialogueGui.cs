@@ -56,6 +56,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     }
 
     private State _state = State.Inactive;
+    private bool _initialized;
 
     void Awake()
     {
@@ -64,14 +65,23 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     void Start()
     {
-        _continueAction = InputSystem.actions.FindAction("Submit", throwIfNotFound: true);
+        EnsureInitialized();
+        if (_state == State.Inactive)
+        {
+            gameObject.SetActive(false);
+        }
+    }
 
+    private void EnsureInitialized()
+    {
+        if (_initialized) return;
+        _initialized = true;
+
+        _continueAction = InputSystem.actions.FindAction("Submit", throwIfNotFound: true);
         _dialogue = new DialogueManager<DialogueImpl>(DialogueState.GetInstance().Machine, this);
         ChoiceOptionButtonTemplate.gameObject.SetActive(false);
         CharacterNameElement.text = "";
         DialogueTextElement.text = "";
-
-        gameObject.SetActive(false);
     }
 
     void OnDestroy()
@@ -151,6 +161,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     public void StartDialogue(string label)
     {
+        EnsureInitialized();
         _lastSpritePerCharacter.Clear();
 
         if (_characterNameInLabel.Match(label) is { Success: true } match)

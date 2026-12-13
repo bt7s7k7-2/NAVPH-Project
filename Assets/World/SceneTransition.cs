@@ -40,8 +40,13 @@ public partial class SceneTransition : MonoBehaviour
 
     public void Transfer()
     {
-        SceneManager.LoadScene(TargetScene);
-        if (!String.IsNullOrEmpty(TargetPoint)) _receivingPoint = TargetPoint;
+        TransferTo(TargetScene, TargetPoint);
+    }
+
+    public static void TransferTo(string targetScene, string targetPoint = null)
+    {
+        if (!String.IsNullOrEmpty(targetPoint)) _receivingPoint = targetPoint;
+        SceneManager.LoadScene(targetScene);
     }
 
     public async void TransferAfterDelay(float delay)
