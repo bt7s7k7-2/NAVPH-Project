@@ -459,5 +459,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraFollow
   FollowTarget: {fileID: 0}
-  MaxDistance: 1
+  MaxDistance: 0
   Constraints: 2
+  MapBounds: {fileID: 0}
