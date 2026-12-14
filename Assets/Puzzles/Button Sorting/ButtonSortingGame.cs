@@ -186,12 +186,13 @@ public class ButtonSortingGame : MonoBehaviour
         StartCoroutine(Finish());
     }
 
-    // The lid goes back on the jar before the puzzle counts as solved
+    // The lid goes back on the jar and stays a moment before the puzzle counts as solved
     private IEnumerator Finish()
     {
         ShowHint(SolvedHint, stay: true);
         yield return new WaitForSeconds(SolvedDelay);
         Spill.CloseLid();
+        yield return new WaitForSeconds(SolvedDelay);
         OnSolved.Invoke();
     }
 
