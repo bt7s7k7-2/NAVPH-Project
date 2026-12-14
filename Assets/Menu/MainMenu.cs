@@ -4,14 +4,15 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// The first screen of the game. Loading saved games is not done yet, so Load Game does nothing
-/// for now.
+/// The first screen of the game.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
     public Button NewGameButton;
+    public Button LoadGameButton;
     public Button OptionsButton;
     public SettingsMenu Settings;
+    public SaveSlotsMenu Slots;
     // Scene where a new game begins, it has to be listed in the build settings
     public string FirstScene = "House";
 
@@ -25,11 +26,15 @@ public class MainMenu : MonoBehaviour
             DialogueState.GetInstance().Reset();
             SceneManager.LoadScene(FirstScene);
         });
+        LoadGameButton.onClick.AddListener(() => Slots.Open(saving: false));
         OptionsButton.onClick.AddListener(() => Settings.gameObject.SetActive(true));
     }
 
     void Update()
     {
-        if (_cancel.WasPressedThisFrame() && Settings.gameObject.activeSelf) Settings.Close();
+        if (!_cancel.WasPressedThisFrame()) return;
+
+        if (Slots.gameObject.activeSelf) Slots.Close();
+        else if (Settings.gameObject.activeSelf) Settings.Close();
     }
 }
