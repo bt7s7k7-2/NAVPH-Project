@@ -24,6 +24,7 @@ public class DrawingComparer : MonoBehaviour
     public float MinWorkLength = 0.08f;
 
     public UnityEvent<string> OnDebugOutput;
+    public UnityEvent<float> OnComparison;
     public UnityEvent OnPassed;
     public UnityEvent OnFailed;
 
@@ -197,6 +198,7 @@ public class DrawingComparer : MonoBehaviour
         LastDeviation = deviation;
         float precision = Mathf.InverseLerp(Deviation0, Deviation100, deviation);
         LastPrecision = precision;
+        OnComparison.Invoke(precision);
 
         if (NormalizeScale)
         {

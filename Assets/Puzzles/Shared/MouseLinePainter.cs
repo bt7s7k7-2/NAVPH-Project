@@ -9,6 +9,7 @@ public class MouseLinePainter : MonoBehaviour
     public LineRenderer Renderer;
     public float MinDistance = 0.1f;
     public bool AllowDrawing = true;
+    public void SetAllowDrawing(bool value) => AllowDrawing = value; // Need a method to set it from UnityEvent
 
     public UnityEvent OnDrawingStarted;
     public UnityEvent OnDrawingUpdate;
