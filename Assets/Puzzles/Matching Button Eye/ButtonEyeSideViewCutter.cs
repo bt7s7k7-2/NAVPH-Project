@@ -20,7 +20,9 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
         public string Name = "Line";
         [Tooltip("True for the 3 small middle lines that must be cut. False for outer/rope lines that crush the player if cut.")]
         public bool ConnectsToButton = true;
-        [Tooltip("Optional SpriteRenderer (cut_line_1/2/3) shown when this line is cut.")]
+        [Tooltip("Optional SpriteRenderer shown while this line is intact.")]
+        public SpriteRenderer UncutSpriteRenderer;
+        [Tooltip("Optional SpriteRenderer (inner_line_1/2/3_cut) shown when this line is cut.")]
         public SpriteRenderer CutSpriteRenderer;
         [Tooltip("Polyline points in local space matching the drawn line on eye_lines.png (1920x1080 @ 100 PPU).")]
         public Vector2[] Points;
@@ -32,6 +34,14 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
     public SpriteRenderer PlushieSideRenderer;
     public SpriteRenderer EyeLinesRenderer;
     public SpriteRenderer EyeSideRenderer;
+
+    [Header("Individual Uncut Line Renderers")]
+    public SpriteRenderer InnerLine1UncutRenderer;
+    public SpriteRenderer InnerLine2UncutRenderer;
+    public SpriteRenderer InnerLine3UncutRenderer;
+    public SpriteRenderer OuterLine1Renderer;
+    public SpriteRenderer OuterLine2Renderer;
+    public SpriteRenderer OuterLine3Renderer;
 
     [Header("Cut-Line Sprite Overlays (3 small middle lines + fallen state)")]
     public SpriteRenderer CutLine1Renderer;
@@ -100,11 +110,22 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
         EnsureDefaultCutZones();
         ClearMarks();
 
+        bool useIndividualLines = InnerLine1UncutRenderer != null
+            || InnerLine2UncutRenderer != null
+            || InnerLine3UncutRenderer != null;
+
         if (EyeLinesRenderer != null)
         {
-            EyeLinesRenderer.enabled = true;
+            EyeLinesRenderer.enabled = !useIndividualLines;
             EyeLinesRenderer.color = Color.white;
         }
+
+        if (InnerLine1UncutRenderer != null) InnerLine1UncutRenderer.enabled = true;
+        if (InnerLine2UncutRenderer != null) InnerLine2UncutRenderer.enabled = true;
+        if (InnerLine3UncutRenderer != null) InnerLine3UncutRenderer.enabled = true;
+        if (OuterLine1Renderer != null) OuterLine1Renderer.enabled = true;
+        if (OuterLine2Renderer != null) OuterLine2Renderer.enabled = true;
+        if (OuterLine3Renderer != null) OuterLine3Renderer.enabled = true;
 
         if (CutLine1Renderer != null) CutLine1Renderer.enabled = false;
         if (CutLine2Renderer != null) CutLine2Renderer.enabled = false;
@@ -133,6 +154,10 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
         foreach (var zone in CutZones)
         {
             zone.IsCut = false;
+            if (zone.UncutSpriteRenderer != null)
+            {
+                zone.UncutSpriteRenderer.enabled = true;
+            }
             if (zone.CutSpriteRenderer != null)
             {
                 zone.CutSpriteRenderer.enabled = false;
@@ -189,6 +214,12 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
         bool releasedThisFrame = Mouse.current.leftButton.wasReleasedThisFrame;
 
         Vector2 localMouse = transform.InverseTransformPoint(mouseWorld);
+
+        if (!_isSwiping && !isPressed)
+        {
+            var hovered = FindClosestUncutZone(localMouse, HoverRadius, out _);
+            SetHoverLine(hovered);
+        }
 
         if (pressedThisFrame)
         {
@@ -287,7 +318,11 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
             return;
         }
 
-        // Reveal the corresponding cut_line_1 / cut_line_2 / cut_line_3 sprite
+        // Swap this inner line from intact to cut
+        if (zone.UncutSpriteRenderer != null)
+        {
+            zone.UncutSpriteRenderer.enabled = false;
+        }
         if (zone.CutSpriteRenderer != null)
         {
             zone.CutSpriteRenderer.enabled = true;
@@ -331,7 +366,7 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
             CutLinesFallenRenderer.enabled = true;
         }
 
-        if (EyeLinesRenderer != null)
+        if (EyeLinesRenderer != null && EyeLinesRenderer.enabled)
         {
             EyeLinesRenderer.color = new Color(1f, 1f, 1f, 0.35f);
         }
@@ -438,80 +473,86 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
             return;
         }
 
-        // Exact world-space coordinates measured from eye_lines.png (1920x1080 @ 100 PPU, shifted by +0.38, -0.26).
-        // The 3 small lines in the middle are the cuttable button lines (linked to cut_line_1, cut_line_2, cut_line_3).
-        // The 3 long outer lines are hazard lines.
+        // Exact local-space coordinates measured from the 1920x1080 @ 100 PPU line sprites positioned at (0, 0).
+        // The 3 inner lines connect to the button eye; the 3 outer lines are rope hazard lines.
         CutZones = new List<CutLineZone>
         {
             new CutLineZone
             {
-                Name = "Small Middle Line 1",
+                Name = "Inner Line 1 (Mid)",
                 ConnectsToButton = true,
+                UncutSpriteRenderer = InnerLine1UncutRenderer,
                 CutSpriteRenderer = CutLine1Renderer,
                 Points = new[]
                 {
-                    new Vector2(-1.72f, -0.16f),
-                    new Vector2(-1.58f, -0.24f),
-                    new Vector2(-1.48f, -0.34f)
+                    new Vector2(-1.68f, -0.21f),
+                    new Vector2(-1.48f, -0.23f),
+                    new Vector2(-1.29f, -0.30f)
                 }
             },
             new CutLineZone
             {
-                Name = "Small Upper Line 2",
+                Name = "Inner Line 2 (Upper)",
                 ConnectsToButton = true,
+                UncutSpriteRenderer = InnerLine2UncutRenderer,
                 CutSpriteRenderer = CutLine2Renderer,
                 Points = new[]
                 {
-                    new Vector2(-1.76f, 0.46f),
-                    new Vector2(-1.70f, 0.28f),
-                    new Vector2(-1.62f, 0.08f)
+                    new Vector2(-1.66f, 0.65f),
+                    new Vector2(-1.56f, 0.26f),
+                    new Vector2(-1.58f, -0.13f)
                 }
             },
             new CutLineZone
             {
-                Name = "Small Lower Line 3",
+                Name = "Inner Line 3 (Lower)",
                 ConnectsToButton = true,
+                UncutSpriteRenderer = InnerLine3UncutRenderer,
                 CutSpriteRenderer = CutLine3Renderer,
                 Points = new[]
                 {
-                    new Vector2(-1.74f, -0.52f),
-                    new Vector2(-1.76f, -0.74f),
-                    new Vector2(-1.70f, -0.94f)
+                    new Vector2(-1.63f, -0.21f),
+                    new Vector2(-1.69f, -0.71f),
+                    new Vector2(-1.66f, -1.21f)
                 }
             },
             new CutLineZone
             {
-                Name = "Top-Left Rope Line",
+                Name = "Outer Line 1 (Top)",
                 ConnectsToButton = false,
+                UncutSpriteRenderer = OuterLine1Renderer,
                 Points = new[]
                 {
-                    new Vector2(-2.30f, 1.28f),
-                    new Vector2(-2.16f, 0.90f),
-                    new Vector2(-1.98f, 0.52f),
-                    new Vector2(-1.92f, 0.28f)
+                    new Vector2(-2.19f, 1.40f),
+                    new Vector2(-2.14f, 1.04f),
+                    new Vector2(-1.92f, 0.67f),
+                    new Vector2(-1.87f, 0.31f)
                 }
             },
             new CutLineZone
             {
-                Name = "Upper Outer Line",
+                Name = "Outer Line 2 (Mid)",
                 ConnectsToButton = false,
+                UncutSpriteRenderer = OuterLine2Renderer,
                 Points = new[]
                 {
-                    new Vector2(-1.50f, 0.02f),
-                    new Vector2(-1.28f, 0.04f),
-                    new Vector2(-1.00f, 0.16f)
+                    new Vector2(-1.79f, 0.19f),
+                    new Vector2(-1.43f, 0.04f),
+                    new Vector2(-1.07f, 0.11f),
+                    new Vector2(-0.71f, 0.24f)
                 }
             },
             new CutLineZone
             {
-                Name = "Lower Outer Line",
+                Name = "Outer Line 3 (Bottom)",
                 ConnectsToButton = false,
+                UncutSpriteRenderer = OuterLine3Renderer,
                 Points = new[]
                 {
-                    new Vector2(-1.46f, -0.70f),
-                    new Vector2(-1.24f, -1.02f),
-                    new Vector2(-0.96f, -1.12f),
-                    new Vector2(-0.68f, -1.14f)
+                    new Vector2(-1.83f, -0.53f),
+                    new Vector2(-1.31f, -0.81f),
+                    new Vector2(-0.80f, -1.33f),
+                    new Vector2(-0.28f, -1.35f)
                 }
             }
         };
