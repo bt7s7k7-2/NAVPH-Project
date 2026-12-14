@@ -6,9 +6,9 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// Runs the button sorting puzzle. The player pours the buttons out of the jar onto the cloth and
-/// then has to put them back, leaving out the ones with the unwanted number of holes. Wrong
-/// buttons cost time and when the time runs out the puzzle starts over.
+/// Runs the button sorting puzzle. The player puts the jar on the table, pours the buttons out onto
+/// the cloth and then has to put them back, leaving out the ones with the unwanted number of holes.
+/// Wrong buttons cost time and when the time runs out the sorting starts over.
 /// </summary>
 public class ButtonSortingGame : MonoBehaviour
 {
@@ -28,6 +28,10 @@ public class ButtonSortingGame : MonoBehaviour
     public JarSpill Spill;
     public TMP_Text ProgressLabel;
     public TMP_Text HintLabel;
+    // The puzzle opens on the table, the sorting view comes once the jar is put on it
+    public GameObject TableView;
+    public GameObject SortingView;
+    public float TableDelay = 0.8f;
 
     public List<ButtonKind> ButtonKinds;
     public int UnwantedHoleCount = 2;
@@ -70,6 +74,23 @@ public class ButtonSortingGame : MonoBehaviour
         Spill.OnEmpty.AddListener(StartSorting);
         Timer.OnTimeUp.AddListener(HandleTimeUp);
 
+        TableView.SetActive(true);
+        SortingView.SetActive(false);
+    }
+
+    /// <summary>
+    /// Called by the inventory when the jar is put on the table.
+    /// </summary>
+    public void PlaceJar()
+    {
+        StartCoroutine(OpenSorting());
+    }
+
+    private IEnumerator OpenSorting()
+    {
+        yield return new WaitForSeconds(TableDelay);
+        TableView.SetActive(false);
+        SortingView.SetActive(true);
         Begin();
     }
 
