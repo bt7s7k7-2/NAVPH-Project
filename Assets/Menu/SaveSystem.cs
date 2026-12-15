@@ -148,7 +148,7 @@ public static partial class SaveSystem
     private static IEnumerable<FieldInfo> StoryFields()
     {
         return typeof(DialogueImpl).GetFields(BindingFlags.Public | BindingFlags.Instance)
-            .Where(v => v.FieldType.IsPrimitive || v.FieldType.IsEnum || v.FieldType == typeof(string));
+            .Where(v => v.Name.StartsWith("s_"));
     }
 
     // False when the value doesn't fit anymore, e.g. the script keeps it as another type now
