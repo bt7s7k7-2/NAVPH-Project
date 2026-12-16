@@ -105,7 +105,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         }
     }
 
-    private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)\/(\w+)\/$");
+    private static readonly Regex _spriteNameInDialogue = new Regex(@"^(.*)\/([\w.]+)\/$");
+    private static readonly Regex _v2SpriteFallback = new Regex(@"^([A-Z]+)V2\.(\d+)$");
 
     void IDialogueHost.EmitDialogue(string subject, string text, bool isPlayerChoice)
     {
@@ -143,18 +144,34 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         }
 
         Debug.Log($"Dialogue sprite: {character}::{spriteName ?? "<null>"}");
-        try
+        if (!Characters.TryGetValue(character, out var info))
         {
-            var info = Characters[character];
-            var sprite = spriteName == null ? info.DefaultSprite : info.Sprites[spriteName];
-            if (spriteName is { }) _lastSpritePerCharacter[character] = spriteName;
-
-            (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
+            Debug.LogWarning($"Invalid character name {character}");
+            return;
         }
-        catch (KeyNotFoundException)
+
+        Sprite sprite;
+        if (spriteName == null)
+        {
+            sprite = info.DefaultSprite;
+        }
+        else if (info.Sprites.TryGetValue(spriteName, out sprite))
+        {
+            _lastSpritePerCharacter[character] = spriteName;
+        }
+        else if (_v2SpriteFallback.Match(spriteName) is { Success: true } v2Match
+                 && info.Sprites.TryGetValue(v2Match.Groups[1].Value + v2Match.Groups[2].Value, out sprite))
+        {
+            Debug.LogWarning($"Missing V2 sprite {character}::{spriteName}, falling back to {v2Match.Groups[1].Value + v2Match.Groups[2].Value}");
+            _lastSpritePerCharacter[character] = spriteName;
+        }
+        else
         {
             Debug.LogWarning($"Invalid sprite name {character}::{spriteName}");
+            return;
         }
+
+        (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
     }
 
     private static readonly Regex _characterNameInLabel = new Regex(@"^npc_(\w+)");
@@ -230,6 +247,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                 // Create a button for each option
                 var isFirst = true;
                 var inputDisabled = false;
+                var choiceSpriteApplied = false;
                 foreach (var option in _dialogue.Options)
                 {
                     var button = Instantiate(ChoiceOptionButtonTemplate);
@@ -239,7 +257,12 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                     var text = option.Text;
                     if (_spriteNameInDialogue.Match(text) is { Success: true } match)
                     {
-                        text = match.Groups[1].Value;
+                        text = match.Groups[1].Value.Trim();
+                        if (!choiceSpriteApplied)
+                        {
+                            ShowSprite("player", match.Groups[2].Value);
+                            choiceSpriteApplied = true;
+                        }
                     }
 
                     button.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = text;

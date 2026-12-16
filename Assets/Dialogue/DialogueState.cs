@@ -68,15 +68,12 @@ public sealed partial class DialogueState : DialogueImpl.IContext
         return _flags.Values;
     }
 
-    public delegate void ReputationChangeEventHandler(int newValue, int delta);
-    public event ReputationChangeEventHandler OnReputationChanged;
     public event Action OnFlagChange;
 
     public void Reset()
     {
         Machine = new DialogueImpl(this);
         OnFlagChange?.Invoke();
-        OnReputationChanged?.Invoke(Machine.s_reputation, 0);
     }
 
     private DialogueState()
@@ -86,12 +83,6 @@ public sealed partial class DialogueState : DialogueImpl.IContext
 
     [AutoStaticsCleanup] private static DialogueState _instance = null;
     public static DialogueState GetInstance() => _instance ??= new DialogueState();
-
-    void DialogueImpl.IContext.ChangeReputation(ref int reputation, int delta)
-    {
-        reputation += delta;
-        OnReputationChanged?.Invoke(reputation, delta);
-    }
 
     void DialogueImpl.IContext.NotifyFlagChange()
     {

@@ -67,6 +67,8 @@ public class DialogueStateDebugger : MonoBehaviour
             input.SetActive(true);
         }
 
+        addEnumTemplate("snitched_jar", () => state.Machine.s_snitched_jar, v => state.Machine.s_snitched_jar = v);
+        addEnumTemplate("snitched_pin", () => state.Machine.s_snitched_pin, v => state.Machine.s_snitched_pin = v);
         addEnumTemplate("player_voice", () => state.Machine.s_player_voice, v => state.Machine.s_player_voice = v);
     }
 
