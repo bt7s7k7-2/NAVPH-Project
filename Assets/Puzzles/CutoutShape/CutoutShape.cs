@@ -116,7 +116,7 @@ public class CutoutShape : MonoBehaviour
         switch (newState)
         {
             case State.Uninitialised:
-                InstructionOutput.text = "<- Drop a pice of fabric onto the workspace";
+                InstructionOutput.text = "<- Drop a piece of fabric onto the workspace";
 
                 disableItem(FabricItem);
                 disableItem(ScissorsItem);
