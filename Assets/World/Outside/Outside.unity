@@ -634,9 +634,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1477049288858870734, guid: 17f17220d04cc83728d1feb9dc01ea06, type: 3}
-      propertyPath: orthographic size
-      value: 2.25
+    - target: {fileID: 372633094826582348, guid: 17f17220d04cc83728d1feb9dc01ea06, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.33
       objectReference: {fileID: 0}
     - target: {fileID: 3600140812197204072, guid: 17f17220d04cc83728d1feb9dc01ea06, type: 3}
       propertyPath: m_Color.b
