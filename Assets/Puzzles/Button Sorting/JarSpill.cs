@@ -23,6 +23,8 @@ public class JarSpill : MonoBehaviour
     public float TiltSpeed = 300.0f;
     public float PourInterval = 0.06f;
     public float MoveDuration = 0.3f;
+    public AudioClip LidOffSound;
+    public AudioClip LidOnSound;
 
     public UnityEvent OnLidOff;
     public UnityEvent<Vector3> OnPour;
@@ -87,6 +89,7 @@ public class JarSpill : MonoBehaviour
 
     public void CloseLid()
     {
+        GameAudio.PlaySound(LidOnSound);
         StartCoroutine(Move(Lid.transform, _lidPosition, _lidRotation));
     }
 
@@ -98,6 +101,7 @@ public class JarSpill : MonoBehaviour
 
             _isLidOn = false;
             StartCoroutine(Move(Lid.transform, LidOnTable.position, LidOnTable.rotation));
+            GameAudio.PlaySound(LidOffSound);
             OnLidOff.Invoke();
             return;
         }

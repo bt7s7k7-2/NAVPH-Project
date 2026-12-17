@@ -746,6 +746,7 @@ MonoBehaviour:
   SpriteHost: {fileID: 655324728}
   TimeUntilStop: 0.1
   SwitchInterval: 0.2
+  SnipSound: {fileID: 8300000, guid: 36f4e86795228744192fa80d933546bf, type: 3}
 --- !u!1 &719442968
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,55 @@
+Music and sounds used in the game, cut to loop and levelled for it.
+
+Music
+- Main menu: "Marionettes" by Bobjt, CC-BY 3.0
+  https://opengameart.org/content/marionettes
+- Save screen: "horror bells 2" by zagi2, CC-BY-NC 4.0
+  https://freesound.org/people/zagi2/sounds/324575/
+- Room: "Dance of the Melancholy Marionettes - dark music box melody loop" by Twotrickpony, CC-BY-NC 4.0
+  https://freesound.org/people/Twotrickpony/sounds/752555/
+- Outside with Jar: "MUSIC BOX" by MadGravityStudio, CC0
+  https://freesound.org/people/MadGravityStudio/sounds/871981/
+- Outside with Pin: "Horror Theme Loop" by Mrthenoronha, CC-BY-NC 4.0
+  https://freesound.org/people/Mrthenoronha/sounds/530057/
+- Outside with Zip: "Minor Key Music Box" by DarkWaryurMC, CC-BY 3.0
+  https://freesound.org/people/DarkWaryurMC/sounds/318908/
+- Outside with Loom: "Seeing things" by Victor_Natas, CC-BY 4.0
+  https://freesound.org/people/Victor_Natas/sounds/699487/
+- Jar puzzle: "Suspenseful Glockenspiel tune" by pogmothoin, CC-BY 4.0
+  https://freesound.org/people/pogmothoin/sounds/401675/
+- Pin puzzle: "Mystical Music Box" by ViraMiller, CC-BY 4.0
+  https://freesound.org/people/ViraMiller/sounds/742116/
+- Zip puzzle and the ending: "Evil heart" by BloodPixelHero, CC-BY 4.0
+  https://freesound.org/people/BloodPixelHero/sounds/497527/
+- Loom puzzle: "Horror Chimes 1 - 30 bpm 1m 20s" by THe_TooTHPaSTe_VaMPiReS, CC-BY 4.0
+  https://freesound.org/people/THe_TooTHPaSTe_VaMPiReS/sounds/511496/
+- Underground: "Underground Ambient" by TheoJT, CC-BY 4.0
+  https://freesound.org/people/TheoJT/sounds/510800/
+
+Cutscenes
+- Teddy torn open: "Ripping T Shirt 1" by F.M.Audio, CC-BY 4.0
+  https://freesound.org/people/F.M.Audio/sounds/561838/
+- Pin's ear: "Unforgettable atmosphere" by BloodPixelHero, CC-BY 4.0
+  https://freesound.org/people/BloodPixelHero/sounds/505314/
+
+Sounds
+- Button click: "Button click" by brnck, CC0
+  https://freesound.org/people/brnck/sounds/257357/
+
+Puzzle sounds, all from Pixabay under the Pixabay Content License
+- Button into the jar: "Drop Coin Into Glass" by freesound_community
+  https://pixabay.com/sk/sound-effects/film-a-%C5%A1peci%C3%A1lne-efekty-drop-coin-into-glass-33522/
+- Jar put down: "Setting Drink Down 2" by freesound_community
+  https://pixabay.com/sk/sound-effects/dom%C3%A1cnos%C5%A5-setting-drink-down-2-106992/
+- Jar opened and closed: "Open and close a jam bottle" by shidenbeatsmusic
+  https://pixabay.com/sk/sound-effects/dom%C3%A1cnos%C5%A5-open-and-close-a-jam-bottle-21925/
+- Scissors: "Scissors" by freesound_community
+  https://pixabay.com/sound-effects/household-scissors-43438/
+- Sewing machine: "Sewing Machine" by freesound_community
+  https://pixabay.com/sound-effects/technology-sewing-machine-49551/
+- Zipper: "Zipper" by u_yvnlj1gu1b
+  https://pixabay.com/sound-effects/zipper-460909/
+- Zipper breaking: "Bone Crack 3" by universfield
+  https://pixabay.com/sk/sound-effects/film-a-%C5%A1peci%C3%A1lne-efekty-bone-crack-3-121580/
+- Stuffing: "Aggressive Clothes Rustling" by dioneves
+  https://pixabay.com/sound-effects/film-special-effects-aggressive-clothes-rustling-269180/

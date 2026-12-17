@@ -1369,6 +1369,7 @@ MonoBehaviour:
   EmptyText: Empty
   OverwriteQuestion: Overwrite this save?
   DeleteQuestion: Delete this save?
+  Music: {fileID: 8300000, guid: 7a7a290d99105a9439880fc07534685c, type: 3}
   OnClose:
     m_PersistentCalls:
       m_Calls: []

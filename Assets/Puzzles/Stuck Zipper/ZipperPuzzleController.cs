@@ -41,6 +41,11 @@ public class ZipperPuzzleController : MonoBehaviour
     public Sprite PlushieTiltedSprite;
     public Sprite PlushieBloodySprite;
 
+    [Header("Sounds")]
+    public AudioClip ZipperSound;
+    public AudioClip BreakSound;
+    public AudioClip StuffingSound;
+
     [Header("Pattern Book Display")]
     public SpriteRenderer PatternDisplaySprite;
     public float PageFlipDuration = 0.36f;
@@ -247,6 +252,7 @@ public class ZipperPuzzleController : MonoBehaviour
             Feedback.SetGutsSpilledPrompt(0, _totalSpilledGuts);
             SetPlushieStuffingState(true);
             SpillAllGuts(_totalSpilledGuts);
+            GameAudio.PlaySound(BreakSound);
             StartStuffingTimer();
         }
         else
@@ -261,6 +267,7 @@ public class ZipperPuzzleController : MonoBehaviour
     {
         if (!IsWaitingForGuts || IsSolved) return;
 
+        GameAudio.PlaySound(StuffingSound);
         _remainingGuts = Mathf.Max(0, _remainingGuts - 1);
         int returnedCount = _totalSpilledGuts - _remainingGuts;
 
@@ -517,6 +524,7 @@ public class ZipperPuzzleController : MonoBehaviour
         float end = Mathf.Clamp01(targetProgress);
         float duration = Mathf.Max(0.05f, ZipperMoveDuration);
         float elapsed = 0f;
+        GameAudio.PlaySound(ZipperSound);
 
         while (elapsed < duration)
         {

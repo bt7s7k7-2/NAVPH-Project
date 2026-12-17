@@ -26,6 +26,7 @@ public class SaveSlotsMenu : MonoBehaviour
     public string EmptyText = "Empty";
     public string OverwriteQuestion = "Overwrite this save?";
     public string DeleteQuestion = "Delete this save?";
+    public AudioClip Music;
 
     public UnityEvent OnClose;
     // Called right before a save is loaded, so an open pause menu can close itself
@@ -56,10 +57,11 @@ public class SaveSlotsMenu : MonoBehaviour
     {
         _saving = saving;
         gameObject.SetActive(true);
+        GameAudio.PlayMusic(Music);
         ShowPage(0);
     }
 
-    // Steps back from the overwrite question first, then closes the screen
+    // Steps back from a question first, then closes the screen
     public void Close()
     {
         if (Confirm.activeSelf)
@@ -69,6 +71,7 @@ public class SaveSlotsMenu : MonoBehaviour
         }
 
         gameObject.SetActive(false);
+        GameAudio.PlaySceneMusic();
         OnClose.Invoke();
     }
 

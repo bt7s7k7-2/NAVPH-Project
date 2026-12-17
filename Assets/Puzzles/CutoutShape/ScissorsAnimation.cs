@@ -9,6 +9,7 @@ public class ScissorsAnimation : MonoBehaviour
     public Image SpriteHost;
     public float TimeUntilStop = 0.1f;
     public float SwitchInterval = 0.5f;
+    public AudioClip SnipSound;
 
     protected float _timeUntilStop = 0.0f;
     protected float _timeUntilSwitch = 0.0f;
@@ -51,5 +52,6 @@ public class ScissorsAnimation : MonoBehaviour
         _timeUntilSwitch = SwitchInterval;
 
         SpriteHost.sprite = SpriteHost.sprite == OpenSprite ? ClosedSprite : OpenSprite;
+        if (SpriteHost.sprite == ClosedSprite) GameAudio.PlaySound(SnipSound);
     }
 }

@@ -364,6 +364,8 @@ MonoBehaviour:
   WrongButtonHint: Wrong button!
   TimeUpHint: Time's up!
   SolvedHint: All sorted!
+  PlaceSound: {fileID: 8300000, guid: fd07eff39717e6942a9125628d6fb876, type: 3}
+  DropSound: {fileID: 8300000, guid: 05f799d7510aa504ab1e1407cd456476, type: 3}
   OnWrongButton:
     m_PersistentCalls:
       m_Calls: []
@@ -2151,6 +2153,8 @@ MonoBehaviour:
   TiltSpeed: 300
   PourInterval: 0.06
   MoveDuration: 0.3
+  LidOffSound: {fileID: 8300000, guid: c726ea5e7dab7d94f99532c28e230c6e, type: 3}
+  LidOnSound: {fileID: 8300000, guid: 75f9d519b1782b64b9726f1a3f302fba, type: 3}
   OnLidOff:
     m_PersistentCalls:
       m_Calls: []

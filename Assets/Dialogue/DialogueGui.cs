@@ -45,6 +45,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
     private float _revealIndex = 0;
 
     [AutoStaticsCleanup] public static DialogueGui Instance { get; private set; } = null;
+    // Lets the music change with the character being talked to
+    public static event Action<string> OnDialogueStarted;
 
     private enum State
     {
@@ -190,6 +192,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
         _dialogue.Jump(label);
         SetState(State.Uninitialised);
+        OnDialogueStarted?.Invoke(label);
     }
 
     void SetState(State newState)

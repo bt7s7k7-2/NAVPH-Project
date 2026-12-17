@@ -899,6 +899,7 @@ MonoBehaviour:
   MinSwipeDistance: 0.04
   HoverColor: {r: 1, g: 0.94, b: 0.68, a: 0.55}
   HazardMarkColor: {r: 0.95, g: 0.16, b: 0.2, a: 1}
+  CutSound: {fileID: 8300000, guid: 36f4e86795228744192fa80d933546bf, type: 3}
   OnButtonStringCut:
     m_PersistentCalls:
       m_Calls: []

@@ -54,6 +54,9 @@ public class ButtonSortingGame : MonoBehaviour
     public string TimeUpHint = "Time's up!";
     public string SolvedHint = "All sorted!";
 
+    public AudioClip PlaceSound;
+    public AudioClip DropSound;
+
     public UnityEvent OnWrongButton;
     public UnityEvent OnSolved;
     public UnityEvent OnFailed;
@@ -83,6 +86,7 @@ public class ButtonSortingGame : MonoBehaviour
     /// </summary>
     public void PlaceJar()
     {
+        GameAudio.PlaySound(PlaceSound);
         StartCoroutine(OpenSorting());
     }
 
@@ -176,6 +180,7 @@ public class ButtonSortingGame : MonoBehaviour
         }
 
         button.DropInto(Jar);
+        GameAudio.PlaySound(DropSound);
         _wantedInJar++;
         UpdateProgress();
 

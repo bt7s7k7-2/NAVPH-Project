@@ -71,6 +71,9 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
     public Color HoverColor = new Color(1f, 0.94f, 0.68f, 0.55f);
     public Color HazardMarkColor = new Color(0.95f, 0.16f, 0.20f, 1f);
 
+    [Header("Sounds")]
+    public AudioClip CutSound;
+
     [Header("Events")]
     public UnityEvent<int, int> OnButtonStringCut;
     public UnityEvent OnAllButtonStringsCut;
@@ -306,6 +309,7 @@ public class ButtonEyeSideViewCutter : MonoBehaviour
 
         zone.IsCut = true;
         SetHoverLine(null);
+        GameAudio.PlaySound(CutSound);
 
         if (!zone.ConnectsToButton)
         {
