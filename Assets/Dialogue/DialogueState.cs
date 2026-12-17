@@ -91,6 +91,21 @@ public sealed partial class DialogueState : DialogueImpl.IContext
 
     void DialogueImpl.IContext.StartPuzzle(string name)
     {
-        SceneManager.LoadScene(name);
+        SceneTransition.TransferTo(name);
+    }
+
+    void DialogueImpl.IContext.TransferToScene(string sceneName, string targetPoint)
+    {
+        SceneTransition.TransferTo(sceneName, targetPoint);
+    }
+
+    void DialogueImpl.IContext.OpenVoiceBoxSelection()
+    {
+        VoiceBoxSelectionOverlay.OpenIfPresent();
+    }
+
+    void DialogueImpl.IContext.OpenCoreSelection()
+    {
+        VoiceBoxSelectionOverlay.OpenIfPresent();
     }
 }

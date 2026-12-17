@@ -6,6 +6,9 @@ ON INIT
     public interface IContext {
         void NotifyFlagChange();
         void StartPuzzle(string name);
+        void TransferToScene(string sceneName, string targetPoint);
+        void OpenVoiceBoxSelection();
+        void OpenCoreSelection();
     }
 
 ON INIT public enum SnitchLevel { None, Minor, Major }
@@ -15,7 +18,9 @@ STATE s_snitched_jar DEFAULT (SnitchLevel)SnitchLevel.None
 STATE s_snitched_pin DEFAULT (SnitchLevel)SnitchLevel.None
 STATE s_snitched_zip DEFAULT (bool)false
 STATE s_player_voice DEFAULT (VoiceBoxState)VoiceBoxState.Normal
+STATE s_voicebox_picked DEFAULT (bool)false
 STATE s_teddy_right_voice_box DEFAULT (bool)false
+STATE s_teddy_right_core DEFAULT (bool)false
 
 ON INIT
     private static void RecordSnitch(ref SnitchLevel current, SnitchLevel level) {
@@ -576,6 +581,53 @@ after_zip_puzzle:
 
     // After this conversation, you can either go find a box of voiceboxes somewhere around Zip, or go further as Zip told you. You can find the voiceboxes anytime after he told you about them, but when you’ll be fixing your teddy, the game will tell you that you’re still missing a piece. When you go further, you see Loom standing there in a dark forest, almost blending in. Once you interact with him:
 
+npc_voicebox_box:
+    IF !s_voicebox_picked {
+        RUN ctx.OpenVoiceBoxSelection()
+        HALT
+    }
+
+    IF s_player_voice is VoiceBoxState.Missing && !s_loom_quest_given {
+        c_narrator
+        \ <i>There are still spare voiceboxes left inside Pin’s box. One of them might even work for you...</i>
+        c_player
+        CHOICE {
+            * Take a spare voicebox for yourself
+            RUN s_player_voice = VoiceBoxState.Replaced
+            RUN ctx.NotifyFlagChange()
+            c_narrator
+            \ <i>You fit one of the voiceboxes into your throat. You can speak again, though your voice sounds different.</i>
+
+            * Leave the rest
+        }
+        HALT
+    }
+
+    c_narrator
+    \ <i>Pin’s box of voiceboxes. You already took what you needed for Teddy.</i>
+    HALT
+
+npc_voicebox_box_after:
+    c_narrator
+    \ <i>You take the voicebox for Teddy and tuck it away.</i>
+
+    IF s_player_voice is VoiceBoxState.Missing {
+        c_narrator
+        \ <i>There are still a few voiceboxes left inside. One of them might even work for you...</i>
+        c_player
+        CHOICE {
+            * Take a spare voicebox for yourself
+            RUN s_player_voice = VoiceBoxState.Replaced
+            RUN ctx.NotifyFlagChange()
+            c_narrator
+            \ <i>You fit one of the voiceboxes into your throat. You can speak again, though your voice sounds different.</i>
+
+            * Leave the rest
+        }
+    }
+
+    HALT
+
 
 
 
@@ -585,6 +637,9 @@ after_zip_puzzle:
 
 STATE s_loom_quest_given DEFAULT (bool)false
 STATE s_eye_retrieved DEFAULT (bool)false
+STATE s_loom_leading_to_backyard DEFAULT (bool)false
+STATE s_underground_unlocked DEFAULT (bool)false
+STATE s_underground_core_picked DEFAULT (bool)false
 STATE s_loom_story_finished DEFAULT (bool)false
 
 npc_loom:
@@ -706,9 +761,20 @@ after_eye_retrieved:
         \ “We have to go. The place won’t be there forever.” /L4/
     }
 
-    c_notImplemented
-    \ [You follow Loom, back to your front yard. You thought you’ll go further back, but it doesn’t seem so. You don’t know why you’re here and why would that place Loom talked about be here.]
-    \ [You follow him into the backyard.]
+    c_narrator
+    \ <i>You follow Loom, back to your front yard. You thought you’ll go further back, but it doesn’t seem so. You don’t know why you’re here and why would that place Loom talked about be here.</i>
+    \ <i>You follow him into the backyard.</i>
+
+    RUN s_loom_leading_to_backyard = true
+    RUN ctx.NotifyFlagChange()
+    RUN ctx.TransferToScene("Outside", "BackyardArrival")
+
+    HALT
+
+npc_loom_backyard_intro:
+    IF s_underground_unlocked {
+        HALT
+    }
 
     c_loom
     \ “Here. Come with me.” /L4/
@@ -724,8 +790,47 @@ after_eye_retrieved:
         \ “Under the last button in the button path. Someone I know will be there to help you.” /L3/
     }
 
-    c_notImplemented
-    \ [You follow Loom down the hole. It looks like the sewers down there. Sewers with small stalls/shops. Loom stops in front of the first stall.]
+    RUN s_underground_unlocked = true
+    RUN ctx.NotifyFlagChange()
+
+    HALT
+
+npc_loom_backyard:
+    IF s_loom_story_finished {
+        c_loom \ “...” /L6/
+        HALT
+    }
+
+    IF s_underground_core_picked {
+        GOTO npc_loom_backyard_farewell
+    }
+
+    c_loom
+    \ “Under the last button in the button path. Someone I know will be there to help you.” /L3/
+    HALT
+
+npc_loom_underground:
+    IF s_underground_core_picked {
+        c_loom \ “Let’s head back up.” /L4/
+        HALT
+    }
+
+    c_loom
+    \ “Go ahead. Talk to him at the stall.” /L3/
+    HALT
+
+npc_shopkeeper:
+    IF s_underground_core_picked {
+        IF s_player_voice is not VoiceBoxState.Missing {
+            c_shopkeeper
+            \ “Let me know if you need anything else.” /B4/
+        } ELSE {
+            c_shopkeeper
+            \ “Let me know if you need anything else.” /B4/
+            \ “And make sure to check in here once in a while, I do find voiceboxes too sometimes.” /B4/
+        }
+        HALT
+    }
 
     IF s_player_voice is not VoiceBoxState.Missing {
         c_shopkeeper
@@ -757,17 +862,10 @@ after_eye_retrieved:
 
     // ??? shows you a box full of plush cores. Once you interact with it, puzzle pop up shows up, with three cores in it. You have to pick the one that resembles Teddy the most. The problem the player maybe doesn’t realize is, that none look perfectly similar to Teddy. The one that does, has something else that it shouldn’t have. You think that will be okay. So you pick that one. The screen asks you if you’re sure once. Once you commit, you can’t go back. Every core will have the same result of Teddy turning into a monster.
 
-    c_notImplemented
-    \ [The puzzle is not connected, choose if you have picked the right voice box.]
-    CHOICE {
-        * Right.
-        WITH EFFECT s_teddy_right_voice_box = true
-        * Wrong.
-        WITH EFFECT s_teddy_right_voice_box = false
-    }
+    RUN ctx.OpenCoreSelection()
+    HALT
 
-    RUN ctx.NotifyFlagChange()
-
+npc_shopkeeper_after_core:
     IF s_player_voice is not VoiceBoxState.Missing {
         c_loom
         \ “I feel like you’ve made the right choice.” /L1/
@@ -786,8 +884,15 @@ after_eye_retrieved:
         \ “And make sure to check in here once in a while, I do find voiceboxes too sometimes.” /B4/
     }
 
-    c_notImplemented
-    \ [Loom starts walking towards the ladder up so you follow him. Both of you are now up, by the back of your house.]
+    RUN s_underground_core_picked = true
+    RUN ctx.NotifyFlagChange()
+
+    HALT
+
+npc_loom_backyard_farewell:
+    IF !s_underground_core_picked || s_loom_story_finished {
+        HALT
+    }
 
     IF s_player_voice is not VoiceBoxState.Missing {
         c_player
