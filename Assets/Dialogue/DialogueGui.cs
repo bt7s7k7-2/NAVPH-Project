@@ -57,6 +57,9 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
     private State _state = State.Inactive;
     private bool _initialized;
+#if UNITY_EDITOR
+    private float _editorFastAdvanceTimer = 0f;
+#endif
 
     void Awake()
     {
@@ -69,7 +72,17 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         if (_state == State.Inactive)
         {
             gameObject.SetActive(false);
+            if (!SceneTransition.IsTransitioning)
+            {
+                InputSystem.actions.FindActionMap("Player", throwIfNotFound: true).Enable();
+            }
         }
+    }
+
+    public void CloseForTransition()
+    {
+        _state = State.Inactive;
+        gameObject.SetActive(false);
     }
 
     private void EnsureInitialized()
@@ -94,7 +107,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         if (_state == State.RevealingText)
         {
             // If we are currently revealing text, the continue button skips the animation
-            _revealIndex = _textToReveal.Length;
+            DialogueTextElement.maxVisibleCharacters = int.MaxValue;
+            SetState(State.ShowingText);
         }
         else if (_state == State.ShowingText)
         {
@@ -171,6 +185,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
             return;
         }
 
+        if (sprite == null) return;
+
         (info.DisplayPosition == CharacterInfo.DisplayPositionType.Left ? LeftSprite : RightSprite).sprite = sprite;
     }
 
@@ -183,12 +199,25 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
         if (_characterNameInLabel.Match(label) is { Success: true } match)
         {
-            ShowSprite(match.Groups[1].Value, null);
+            var characterKey = match.Groups[1].Value;
+            if (!Characters.ContainsKey(characterKey))
+            {
+                var baseKey = characterKey.Split('_')[0];
+                if (Characters.ContainsKey(baseKey)) characterKey = baseKey;
+            }
+            if (Characters.ContainsKey(characterKey))
+            {
+                ShowSprite(characterKey, null);
+            }
         }
 
         ShowSprite("player", null);
 
         _dialogue.Jump(label);
+        if (_state == State.Inactive && _dialogue.IsAborted && _dialogue.Options is null)
+        {
+            return;
+        }
         SetState(State.Uninitialised);
     }
 
@@ -224,10 +253,16 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
                 ChoiceOptionButtonTemplate.transform.parent.gameObject.SetActive(false);
                 CharacterSpeakingContainer.SetActive(true);
                 _revealIndex = 0;
-                DialogueTextElement.text = "";
+                DialogueTextElement.text = _textToReveal;
+                DialogueTextElement.maxVisibleCharacters = 0;
+                if (DialogueTextElement.gameObject.activeInHierarchy)
+                {
+                    DialogueTextElement.ForceMeshUpdate();
+                }
                 break;
 
             case State.ShowingText:
+                DialogueTextElement.maxVisibleCharacters = int.MaxValue;
                 break;
 
             case State.WaitingForChoice:
@@ -295,18 +330,51 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
 
         if (_state == State.RevealingText)
         {
-            // Animate revealing text
-            var revealBorderIndex = Mathf.FloorToInt(_revealIndex);
-            DialogueTextElement.text = revealBorderIndex >= _textToReveal.Length ? _textToReveal : _textToReveal[..revealBorderIndex] + "<alpha=#00>" + _textToReveal[revealBorderIndex..];
+            // Animate revealing text using TMP maxVisibleCharacters so rich-text tags (e.g. <i>...</i>) never split/glitch
+            int totalVisible = DialogueTextElement.textInfo.characterCount;
+            if (totalVisible == 0 && !string.IsNullOrEmpty(_textToReveal))
+            {
+                DialogueTextElement.ForceMeshUpdate();
+                totalVisible = DialogueTextElement.textInfo.characterCount;
+            }
 
-            if (_revealIndex >= _textToReveal.Length)
+            var revealBorderIndex = Mathf.FloorToInt(_revealIndex);
+            DialogueTextElement.maxVisibleCharacters = revealBorderIndex;
+
+            if (revealBorderIndex >= totalVisible)
             {
                 SetState(State.ShowingText);
                 return;
             }
 
-            _revealIndex += Time.unscaledDeltaTime * TextRevealSpeed;
+            float revealSpeed = TextRevealSpeed;
+#if UNITY_EDITOR
+            if (Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed))
+            {
+                revealSpeed *= 8.0f;
+            }
+#endif
+            _revealIndex += Time.unscaledDeltaTime * revealSpeed;
         }
+
+#if UNITY_EDITOR
+        bool editorFastForward = Keyboard.current != null &&
+            (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+        if (editorFastForward && _state == State.ShowingText && !PauseMenu.IsOpen)
+        {
+            _editorFastAdvanceTimer += Time.unscaledDeltaTime;
+            if (_editorFastAdvanceTimer >= 0.07f)
+            {
+                _editorFastAdvanceTimer = 0f;
+                Continue();
+                return;
+            }
+        }
+        else
+        {
+            _editorFastAdvanceTimer = 0f;
+        }
+#endif
 
         if (_continueAction.WasPressedThisFrame())
         {

@@ -24,7 +24,7 @@ public class MainMenu : MonoBehaviour
         NewGameButton.onClick.AddListener(() =>
         {
             DialogueState.GetInstance().Reset();
-            SceneManager.LoadScene(FirstScene);
+            SceneTransition.TransferTo(FirstScene);
         });
         LoadGameButton.onClick.AddListener(() => Slots.Open(saving: false));
         OptionsButton.onClick.AddListener(() => Settings.gameObject.SetActive(true));

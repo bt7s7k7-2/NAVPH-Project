@@ -116,7 +116,7 @@ public partial class PauseMenu : MonoBehaviour
     private void GoToMainMenu()
     {
         LeaveScene();
-        SceneManager.LoadScene(MainMenuScene);
+        SceneTransition.TransferTo(MainMenuScene);
     }
 
     // A conversation cut short by leaving the scene never gives the player controls back

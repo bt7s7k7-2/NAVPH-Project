@@ -549,6 +549,12 @@ MonoBehaviour:
         value: {fileID: 6648454648607634416, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
       - key: B4
         value: {fileID: -5449647100536140864, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+  - key: narrator
+    value:
+      Name: 
+      DefaultSprite: {fileID: 0}
+      DisplayPosition: 0
+      Sprites: []
 --- !u!1 &6326602578200568171
 GameObject:
   m_ObjectHideFlags: 0

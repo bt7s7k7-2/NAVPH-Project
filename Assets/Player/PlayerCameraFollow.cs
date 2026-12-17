@@ -25,6 +25,11 @@ public class PlayerCameraFollow : MonoBehaviour
         UpdateCameraPosition(snap: false);
     }
 
+    public void SnapToTarget()
+    {
+        UpdateCameraPosition(snap: true);
+    }
+
     private void UpdateCameraPosition(bool snap)
     {
         if (FollowTarget == null) return;
