@@ -7,7 +7,7 @@ using UnityEngine.Events;
 
 /// <summary>
 /// Runs the button sorting puzzle. The player puts the jar on the table, pours the buttons out onto
-/// the cloth and then has to put them back, leaving out the ones with the unwanted number of holes.
+/// the cloth and then has to put back only the ones with the wanted number of holes.
 /// Wrong buttons cost time and when the time runs out the sorting starts over.
 /// </summary>
 public class ButtonSortingGame : MonoBehaviour
@@ -34,7 +34,7 @@ public class ButtonSortingGame : MonoBehaviour
     public float TableDelay = 0.8f;
 
     public List<ButtonKind> ButtonKinds;
-    public int UnwantedHoleCount = 2;
+    public int WantedHoleCount = 4;
     // How far from the jar's mouth the poured buttons land, a smaller spread makes a deeper pile
     public float PourSpread = 1.2f;
     public float PourDuration = 0.35f;
@@ -144,7 +144,7 @@ public class ButtonSortingGame : MonoBehaviour
 
     private bool IsWanted(int holes)
     {
-        return holes != UnwantedHoleCount;
+        return holes == WantedHoleCount;
     }
 
     private void HandlePickUp(SortingButton button)
