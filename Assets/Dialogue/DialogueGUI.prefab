@@ -465,6 +465,18 @@ MonoBehaviour:
         value: {fileID: -3996769303713317006, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
       - key: P6
         value: {fileID: 1226914105562688488, guid: 2ba24ca8adc7471249e88fe32f86d68a, type: 3}
+      - key: PV2.1
+        value: {fileID: -1872004319849723650, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
+      - key: PV2.2
+        value: {fileID: -6020875751356322270, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
+      - key: PV2.3
+        value: {fileID: 6173965534819316447, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
+      - key: PV2.4
+        value: {fileID: 3752579989215783229, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
+      - key: PV2.5
+        value: {fileID: -890623365432021527, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
+      - key: PV2.6
+        value: {fileID: 2996697898757868363, guid: 93e90b227e214fd59dcbd4a04eddcc20, type: 3}
   - key: teddy
     value:
       Name: TEDDY
@@ -519,6 +531,12 @@ MonoBehaviour:
         value: {fileID: 6648454648607634416, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
       - key: B4
         value: {fileID: -5449647100536140864, guid: 37d49beb4c2296a348b202e6c0df6f5e, type: 3}
+  - key: narrator
+    value:
+      Name: 
+      DefaultSprite: {fileID: 0}
+      DisplayPosition: 0
+      Sprites: []
 --- !u!1 &6326602578200568171
 GameObject:
   m_ObjectHideFlags: 0

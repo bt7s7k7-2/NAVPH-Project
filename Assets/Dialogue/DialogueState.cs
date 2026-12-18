@@ -68,15 +68,12 @@ public sealed partial class DialogueState : DialogueImpl.IContext
         return _flags.Values;
     }
 
-    public delegate void ReputationChangeEventHandler(int newValue, int delta);
-    public event ReputationChangeEventHandler OnReputationChanged;
     public event Action OnFlagChange;
 
     public void Reset()
     {
         Machine = new DialogueImpl(this);
         OnFlagChange?.Invoke();
-        OnReputationChanged?.Invoke(Machine.s_reputation, 0);
     }
 
     private DialogueState()
@@ -87,12 +84,6 @@ public sealed partial class DialogueState : DialogueImpl.IContext
     [AutoStaticsCleanup] private static DialogueState _instance = null;
     public static DialogueState GetInstance() => _instance ??= new DialogueState();
 
-    void DialogueImpl.IContext.ChangeReputation(ref int reputation, int delta)
-    {
-        reputation += delta;
-        OnReputationChanged?.Invoke(reputation, delta);
-    }
-
     void DialogueImpl.IContext.NotifyFlagChange()
     {
         OnFlagChange?.Invoke();
@@ -100,6 +91,21 @@ public sealed partial class DialogueState : DialogueImpl.IContext
 
     void DialogueImpl.IContext.StartPuzzle(string name)
     {
-        SceneManager.LoadScene(name);
+        SceneTransition.TransferTo(name);
+    }
+
+    void DialogueImpl.IContext.TransferToScene(string sceneName, string targetPoint)
+    {
+        SceneTransition.TransferTo(sceneName, targetPoint);
+    }
+
+    void DialogueImpl.IContext.OpenVoiceBoxSelection()
+    {
+        VoiceBoxSelectionOverlay.OpenIfPresent();
+    }
+
+    void DialogueImpl.IContext.OpenCoreSelection()
+    {
+        VoiceBoxSelectionOverlay.OpenIfPresent();
     }
 }
