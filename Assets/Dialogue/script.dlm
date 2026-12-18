@@ -9,6 +9,11 @@ ON INIT
         void TransferToScene(string sceneName, string targetPoint);
         void OpenVoiceBoxSelection();
         void OpenCoreSelection();
+        void PlayTeddyIntroHandReach();
+        void PlayTeddyIntroHandTear();
+        void PlayPinEarCutscene();
+        void PlayTeddyFinaleCutscene();
+        void FadeOutToEnding();
     }
 
 ON INIT public enum SnitchLevel { None, Minor, Major }
@@ -45,9 +50,17 @@ ON INIT
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 STATE s_teddy_broken DEFAULT (bool)false
+STATE s_scissors_taken DEFAULT (bool)false
 
 npc_teddy:
     IF s_teddy_broken {
+        IF s_voicebox_picked && s_underground_core_picked {
+            GOTO after_teddy_repaired
+        }
+        IF s_voicebox_picked || s_underground_core_picked {
+            c_narrator \ You’re still missing a piece to fix Teddy.
+            HALT
+        }
         c_teddy \ “...” /T1/
         HALT
     }
@@ -62,20 +75,14 @@ npc_teddy:
     c_player
     \ “...” /U9/
 
-    c_notImplemented
-    \ [Teddy seems nervous, the room starts trembling/or weird noises start to fill the room]
-    \ [A giant hand starts reaching towards teddy.]
+    RUN ctx.PlayTeddyIntroHandReach()
+    HALT
 
+npc_teddy_after_reach:
     c_teddy
     \ “You’re not supposed to be alone with the seams... that’s why they made me.” /T1/
 
-    c_notImplemented
-    \ [The hand pulls out teddy’s voice box, core, and sews its mouth shut. You remain silent the whole time, as you’re still so confused.]
-    \ [Doors to the room slowly creak open, light shines through them.]
-
-    RUN s_teddy_broken = true
-    RUN ctx.NotifyFlagChange()
-
+    RUN ctx.PlayTeddyIntroHandTear()
     HALT
 
     // You can freely choose if you want to go out now or however you want, you can now interact with items, such as taking scissors, needle, thread. Or try interacting with the sewing machine in which you can’t make anything yet- reason: it gives advantage to a more interested person that takes their time to check things out, as they’ll have it easier to find it when they need it
@@ -96,11 +103,28 @@ STATE s_jar_sorted DEFAULT (bool)false
 STATE s_jar_sorted_incorrectly DEFAULT (bool)false
 STATE s_jar_buttons_stolen DEFAULT (bool)false
 STATE s_jar_story_finished DEFAULT (bool)false
+STATE s_jar_idle_index DEFAULT (int)0
 
 npc_jar:
     IF s_jar_story_finished {
         c_jar
-        \ “...” /J1/
+        IF s_jar_idle_index == 0 {
+            RUN s_jar_idle_index = 1
+            \ “You’re still wandering around?” /J5/
+            HALT
+        }
+        IF s_jar_idle_index == 1 {
+            RUN s_jar_idle_index = 2
+            \ “I already told you I don’t want those buttons back.” /J3/
+            HALT
+        }
+        IF s_jar_idle_index == 2 {
+            RUN s_jar_idle_index = 3
+            \ “...Whatever. Just don’t make a mess.” /J5/
+            HALT
+        }
+        RUN s_jar_idle_index = 0
+        \ “Hmph.” /J1/
         HALT
     }
 
@@ -211,11 +235,29 @@ after_jar_sorted:
 
 STATE s_pin_quest_given DEFAULT (bool)false
 STATE s_pin_ear_retrieved DEFAULT (bool)false
+STATE s_pin_ear_sewn DEFAULT (bool)false
 STATE s_pin_story_finished DEFAULT (bool)false
+STATE s_pin_idle_index DEFAULT (int)0
 
 npc_pin:
     IF s_pin_story_finished {
         c_pin
+        IF s_pin_idle_index == 0 {
+            RUN s_pin_idle_index = 1
+            \ “You’re still here.” /PV2.2/
+            HALT
+        }
+        IF s_pin_idle_index == 1 {
+            RUN s_pin_idle_index = 2
+            \ “The ear’s fine. Stop looking at it.” /PV2.3/
+            HALT
+        }
+        IF s_pin_idle_index == 2 {
+            RUN s_pin_idle_index = 3
+            \ “Most people leave after they’re done.” /PV2.4/
+            HALT
+        }
+        RUN s_pin_idle_index = 0
         \ “...” /PV2.2/
         HALT
     }
@@ -289,9 +331,7 @@ after_ear_retrieved:
             c_player * “Yeah, I’m a bit worried too... he talked a lot about his ex. Is there anything I can do to help him?” /U2/
             WITH EFFECT RecordSnitch(ref s_snitched_jar, SnitchLevel.Minor)
             GROUP pin_reattach_ear_cutscene {
-                c_notImplemented
-                \ [Pin completed filling his ear. He was just holding the ear you made for him until now, inspecting it or just waving it around. Right now, Pin starts putting his ear onto his head. He takes out a needle and a thread, and starts sewing it onto his head himself.]
-                \ [There is blood dripping across his face, yet he doesn’t make a single sound nor face.]
+                RUN ctx.PlayPinEarCutscene()
             }
 
             c_pin \ “You can tell me more, I’ll help him.” /PV2.5/
@@ -405,8 +445,8 @@ after_ear_retrieved:
         BREAK
     }
 
-    c_notImplemented
-    \ [Pin finished sewing on his ear. You didn’t dare to say a thing.]
+    c_narrator
+    \ <i>Pin finished sewing on his ear. You didn’t dare to say a thing.</i>
 
     RUN s_pin_story_finished = true
     RUN ctx.NotifyFlagChange()
@@ -424,11 +464,28 @@ after_ear_retrieved:
 
 STATE s_zip_story_finished DEFAULT (bool)false
 STATE s_zip_puzzle_solved DEFAULT (bool)false
+STATE s_zip_idle_index DEFAULT (int)0
 
 npc_zip:
     IF s_zip_story_finished {
         c_zip
-        \ “...” /Z1/
+        IF s_zip_idle_index == 0 {
+            RUN s_zip_idle_index = 1
+            \ “Oh. You’re back.” /Z5/
+            HALT
+        }
+        IF s_zip_idle_index == 1 {
+            RUN s_zip_idle_index = 2
+            \ “I thought you’d be gone by now...” /Z3/
+            HALT
+        }
+        IF s_zip_idle_index == 2 {
+            RUN s_zip_idle_index = 3
+            \ “It feels quieter without the zipper stuck.” /Z3/
+            HALT
+        }
+        RUN s_zip_idle_index = 0
+        \ “Thanks... for earlier.” /Z5/
         HALT
     }
 
@@ -571,8 +628,8 @@ after_zip_puzzle:
         IF s_player_voice is VoiceBoxState.Normal {
             RUN s_player_voice = VoiceBoxState.Missing
         }
-        c_notImplemented
-        \ [You talked too much. Something tears your voicebox out — snitches get stitches. You can no longer speak.]
+        c_narrator
+        \ <i>You talked too much. Something tears your voicebox out — snitches get stitches. You can no longer speak.</i>
     }
 
     RUN ctx.NotifyFlagChange()
@@ -641,11 +698,32 @@ STATE s_loom_leading_to_backyard DEFAULT (bool)false
 STATE s_underground_unlocked DEFAULT (bool)false
 STATE s_underground_core_picked DEFAULT (bool)false
 STATE s_loom_story_finished DEFAULT (bool)false
+STATE s_loom_idle_index DEFAULT (int)0
+
+npc_loom_idle:
+    c_loom
+    IF s_loom_idle_index == 0 {
+        RUN s_loom_idle_index = 1
+        \ “You’re still walking around.” /L2/
+        HALT
+    }
+    IF s_loom_idle_index == 1 {
+        RUN s_loom_idle_index = 2
+        \ “The seams don’t care if you stay or leave.” /L1/
+        HALT
+    }
+    IF s_loom_idle_index == 2 {
+        RUN s_loom_idle_index = 3
+        \ “I already helped you as much as I would for now.” /L4/
+        HALT
+    }
+    RUN s_loom_idle_index = 0
+    \ “...” /L6/
+    HALT
 
 npc_loom:
     IF s_loom_story_finished {
-        c_loom \ “...” /L6/
-        HALT
+        GOTO npc_loom_idle
     }
 
     IF s_eye_retrieved {
@@ -702,21 +780,21 @@ npc_loom:
         \ “Be careful, some threads <i>lie.</i> Continue further into the forest. You’ll see them.” /L6/
     } ELSE {
         // <Loom part if you snitch, you have to win Loom since he doesn’t trust you now. If you choose to find something Loom likes, which is a flower that he has all around him. You remember you have the same one in front of your house. The conversation does change a little bit. You can’t talk.>
-        c_notImplemented
-        \ [You approach Loom. You cannot speak.]
+        c_narrator
+        \ <i>You approach Loom. You cannot speak.</i>
         c_loom
         \ “...” /L1/
         \ “You’re the one who talked too much.” /L2/
         \ “I can see it. Your throat is empty.” /L3/
         \ “Most people like you just disappear after that.” /L4/
         \ “...But you’re still here.” /L1/
-        c_notImplemented
-        \ [He notices the flower in your hand.]
+        c_narrator
+        \ <i>He notices the flower in your hand.</i>
         c_loom
         \ “That flower.” /L2/
         \ “You seem to notice things others don’t. That’s special nowadays...” /L1/
-        c_notImplemented
-        \ [He slowly takes the flower from you and holds it.]
+        c_narrator
+        \ <i>He slowly takes the flower from you and holds it.</i>
         c_player
         \ “...” /U9/
         c_loom
@@ -797,8 +875,7 @@ npc_loom_backyard_intro:
 
 npc_loom_backyard:
     IF s_loom_story_finished {
-        c_loom \ “...” /L6/
-        HALT
+        GOTO npc_loom_idle
     }
 
     IF s_underground_core_picked {
@@ -947,33 +1024,33 @@ npc_loom_backyard_farewell:
 
     // After this conversation, you go inside your house. You take your scissors and thread. Once you interact with teddy, which is sitting on the bed on the same place as before. Puzzle screen pops up, you select which item you want to put in first. You stuff the items one by one into Teddy. Once that’s done, you take the needle and thread to sew him back up. For a bit, nothing happens. After a bit, you start to hear strange sounds of ripping fabric and snipping scissors. You look at Teddy. He is transforming into a monster. He seems to be in pain, his last words are based on the route you picked:
 after_teddy_repaired:
+    RUN ctx.PlayTeddyFinaleCutscene()
     IF !HasSnitchedOverall() {
         IF s_teddy_right_voice_box {
             // <You didn’t snitch + Picked right voicebox:>
             c_teddy
-            \ “Quiet mouth. Right voice.”
-            \ “They’re going to have a harder time deciding.”
+            \ “Quiet mouth. Right voice.” /T1/
+            \ “They’re going to have a harder time deciding.” /T2/
         } ELSE {
             // <You didn’t snitch + Picked wrong voicebox:>
             c_teddy
-            \ “...You stayed quiet. That almost mattered.”
-            \ “Almost.”
+            \ “...You stayed quiet. That almost mattered.” /T1/
+            \ “Almost.” /T3/
         }
     } ELSE {
         IF s_teddy_right_voice_box {
             // <You snitched + Picked right voicebox:>
             c_teddy
-            \ “You chose the right voice... and still couldn’t keep your mouth shut.”
-            \ “I remember everything you said.”
+            \ “You chose the right voice... and still couldn’t keep your mouth shut.” /T2/
+            \ “I remember everything you said.” /T3/
         } ELSE {
             // <You snitched + Picked wrong voicebox:>
             c_teddy
-            \ “...You talked. And you picked wrong.”
-            \ “I have nothing left for you.”
+            \ “...You talked. And you picked wrong.” /T2/
+            \ “I have nothing left for you.” /T3/
         }
     }
 
-    c_notImplemented
-    \ [the screen fades to black after the transformation is complete.]
+    RUN ctx.FadeOutToEnding()
 
     HALT

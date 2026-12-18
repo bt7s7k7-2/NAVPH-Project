@@ -108,4 +108,29 @@ public sealed partial class DialogueState : DialogueImpl.IContext
     {
         VoiceBoxSelectionOverlay.OpenIfPresent();
     }
+
+    void DialogueImpl.IContext.PlayTeddyIntroHandReach()
+    {
+        HouseIntroCutscene.PlayReachBeat();
+    }
+
+    void DialogueImpl.IContext.PlayTeddyIntroHandTear()
+    {
+        HouseIntroCutscene.PlayTearBeat();
+    }
+
+    void DialogueImpl.IContext.PlayPinEarCutscene()
+    {
+        SlideshowCutsceneOverlay.PlayPinEar();
+    }
+
+    void DialogueImpl.IContext.PlayTeddyFinaleCutscene()
+    {
+        SlideshowCutsceneOverlay.PlayTeddyFinale();
+    }
+
+    void DialogueImpl.IContext.FadeOutToEnding()
+    {
+        SlideshowCutsceneOverlay.FadeOutToEnding();
+    }
 }
