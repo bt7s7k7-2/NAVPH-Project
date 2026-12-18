@@ -437,7 +437,7 @@ public partial class VoiceBoxSelectionOverlay : MonoBehaviour
     }
 }
 
-internal sealed class VoiceBoxHoverItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+internal sealed class VoiceBoxHoverItem : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler, IPointerClickHandler
 {
     private VoiceBoxSelectionOverlay _owner;
     private int _index;
@@ -489,6 +489,13 @@ internal sealed class VoiceBoxHoverItem : MonoBehaviour, IPointerEnterHandler, I
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (_owner == null || !_owner.CanHoverItems) return;
+        _isHovered = true;
+        _hoverElapsed = 0f;
+    }
+
+    public void OnPointerMove(PointerEventData eventData)
+    {
+        if (_isHovered || _owner == null || !_owner.CanHoverItems) return;
         _isHovered = true;
         _hoverElapsed = 0f;
     }
