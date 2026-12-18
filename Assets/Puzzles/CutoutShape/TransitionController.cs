@@ -73,6 +73,7 @@ public class TransitionController : MonoBehaviour
 
         public static readonly Func<float, float> LINEAR_INTERPOLATION = t => t;
         public static readonly Func<float, float> CUBIC_INTERPOLATION = t => Mathf.SmoothStep(0.0f, 1.0f, t);
+        public static readonly Func<float, float> CUBIC_IN_INTERPOLATION = t => Mathf.SmoothStep(0.0f, 1.0f, t * 0.5f) * 2;
         public static readonly Func<float, float> CUBIC_OUT_INTERPOLATION = t => (Mathf.SmoothStep(0.0f, 1.0f, t * 0.5f + 0.5f) - 0.5f) * 2;
 
         protected Transition(float startTime, float endTime)
@@ -96,6 +97,7 @@ public class TransitionController : MonoBehaviour
         {
             ValueSupplier = valueSupplier;
             ValueSetter = valueSetter;
+            // Debug.Log($"Start transition {GetHashCode()}, {startTime:F2} -> {endTime:F2}");
         }
 
         public override void TryUpdate(float time, out bool shouldDestroy)
@@ -106,6 +108,7 @@ public class TransitionController : MonoBehaviour
             {
                 t = 1.0f;
                 shouldDestroy = true;
+                // Debug.Log($"End transition {GetHashCode()}, {StartTime:F2} -> {EndTime:F2}");
             }
 
             ValueSetter(ValueSupplier(t));
@@ -127,11 +130,14 @@ public class TransitionController : MonoBehaviour
         return transition;
     }
 
-    public void SkipTransitions()
+    public bool HasActiveTransitions => _activeTransitions.Count > 0;
+
+    public void FinishTransitionsNow()
     {
         foreach (var transition in _activeTransitions)
         {
-            transition.TryUpdate(transition.EndTime, out _);
+            transition.TryUpdate(Single.PositiveInfinity, out var shouldDestroy);
+            if (!shouldDestroy) Debug.LogWarning($"Tried to skip transition {transition.GetHashCode()}, but it did not report destruction at infinity");
         }
 
         _activeTransitions.Clear();

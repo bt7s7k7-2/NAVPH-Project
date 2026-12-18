@@ -2,6 +2,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// Accepts a dropped <c>DragDropItem</c> of the corresponding payload.
+/// </summary>
 public class DragDropDestination : MonoBehaviour, IDropHandler
 {
     public string RequiredPayload;
@@ -29,7 +32,7 @@ public class DragDropDestination : MonoBehaviour, IDropHandler
         Debug.Log("Object accepted");
 
         OnItem.Invoke();
-        item.OnEndDrag(eventData);
         item.OnDropped.Invoke();
+        item.OnEndDrag(eventData);
     }
 }
