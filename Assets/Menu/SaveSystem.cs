@@ -91,8 +91,9 @@ public static partial class SaveSystem
         }
 
         _loadedPosition = data.Position;
+        SceneManager.sceneLoaded -= PlacePlayer;
         SceneManager.sceneLoaded += PlacePlayer;
-        SceneManager.LoadScene(data.Scene);
+        SceneTransition.TransferTo(data.Scene);
     }
 
     public static void Delete(int slot)
@@ -118,6 +119,8 @@ public static partial class SaveSystem
         SceneManager.sceneLoaded -= PlacePlayer;
         var player = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
         if (player != null) player.transform.position = _loadedPosition;
+        var cameraFollow = UnityEngine.Object.FindAnyObjectByType<PlayerCameraFollow>();
+        if (cameraFollow != null) cameraFollow.SnapToTarget();
     }
 
     // The game as the camera sees it, the menus on top are not part of it.

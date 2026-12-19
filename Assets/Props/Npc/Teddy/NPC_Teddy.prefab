@@ -63,5 +63,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3356782559806952143, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8589185803700009040}
   m_SourcePrefab: {fileID: 100100000, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+--- !u!1 &8589185803700009039 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3356782559806952143, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+  m_PrefabInstance: {fileID: 8589185803700009038}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8589185803700009040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8589185803700009039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e91c3a50842f69d2c84e1f3a65b09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagSpriteSwap
+  Flag: s_teddy_broken
+  SpriteWhenFalse: {fileID: 21300000, guid: 60d5624ad682ce8269e0bdbdf47fca5c, type: 3}
+  SpriteWhenTrue: {fileID: 21300000, guid: 60d5624ad682ce8269e0bdbdf47fca5d, type: 3}

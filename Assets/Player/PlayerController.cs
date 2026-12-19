@@ -34,7 +34,16 @@ public class PlayerController : MonoBehaviour
     void FixedUpdate()
     {
         var vector = _moveAction.ReadValue<Vector2>();
-        _rigidbody.linearVelocity = vector * Speed;
+        float speedMultiplier = 1.0f;
+        float animMultiplier = 1.0f;
+#if UNITY_EDITOR
+        if (Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed))
+        {
+            speedMultiplier = 3.0f;
+            animMultiplier = 2.0f;
+        }
+#endif
+        _rigidbody.linearVelocity = vector * (Speed * speedMultiplier);
 
         if (vector.sqrMagnitude < Mathf.Epsilon)
         {
@@ -64,7 +73,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            _animTimer += Time.fixedDeltaTime * Mathf.Max(0.1f, AnimationFps);
+            _animTimer += Time.fixedDeltaTime * Mathf.Max(0.1f, AnimationFps) * animMultiplier;
         }
 
         var frames = GetWalkFrames(direction);

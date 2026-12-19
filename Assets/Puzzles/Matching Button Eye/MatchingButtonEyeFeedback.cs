@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
@@ -49,7 +50,17 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
     private RectTransform _switchRow;
     private Button _backButton;
     private Button _chooseButton;
-    private readonly List<(Button button, Image image, TMP_Text label)> _plushTabs = new();
+    private readonly List<(Button button, Image image, StitchedButtonVisuals visuals)> _plushTabs = new();
+
+    public bool IsSwitchRowButtonSelected
+    {
+        get
+        {
+            if (_switchRow == null || EventSystem.current == null) return false;
+            var selected = EventSystem.current.currentSelectedGameObject;
+            return selected != null && selected.transform.IsChildOf(_switchRow);
+        }
+    }
 
     private RectTransform _overlayGroup;
     private Image _overlayTint;
@@ -63,6 +74,48 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
     {
         EnsureUI();
         RefreshUI();
+    }
+
+    void Update()
+    {
+        if (PauseMenu.IsOpen || !ShowInspectControls || ShowCrushOverlay) return;
+        if (_inspectGroup == null || !_inspectGroup.gameObject.activeInHierarchy) return;
+        if (EventSystem.current is not { } eventSystem) return;
+
+        if (!IsInspectButtonSelected(eventSystem.currentSelectedGameObject))
+        {
+            SelectDefaultInspectButton();
+        }
+    }
+
+    public void SelectDefaultInspectButton()
+    {
+        if (PauseMenu.IsOpen || !ShowInspectControls || ShowCrushOverlay) return;
+        if (_inspectGroup == null || !_inspectGroup.gameObject.activeInHierarchy) return;
+        if (EventSystem.current == null) return;
+
+        Button target = null;
+        if (ShowBackButton && _backButton != null && _backButton.gameObject.activeInHierarchy)
+        {
+            target = _backButton;
+        }
+        else if (_chooseButton != null && _chooseButton.gameObject.activeInHierarchy)
+        {
+            target = _chooseButton;
+        }
+
+        if (target != null)
+        {
+            target.Select();
+        }
+    }
+
+    private bool IsInspectButtonSelected(GameObject selected)
+    {
+        return selected != null
+            && selected.activeInHierarchy
+            && _inspectGroup != null
+            && selected.transform.IsChildOf(_inspectGroup);
     }
 
     public void ShowHint(string text, bool fadeOut = false)
@@ -111,7 +164,8 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
 
         if (_inspectGroup != null)
         {
-            _inspectGroup.gameObject.SetActive(ShowInspectControls && !hasOverlay);
+            bool inspectVisible = ShowInspectControls && !hasOverlay;
+            _inspectGroup.gameObject.SetActive(inspectVisible);
 
             if (_switchRow != null)
             {
@@ -122,14 +176,14 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
                     for (int i = 0; i < _plushTabs.Count; i++)
                     {
                         bool active = i == CurrentInspectIndex;
-                        var (_, img, lbl) = _plushTabs[i];
+                        var (_, img, visuals) = _plushTabs[i];
                         if (img != null && ButtonSprite != null)
                         {
                             img.sprite = (active && ButtonSelectedSprite != null) ? ButtonSelectedSprite : ButtonSprite;
                         }
-                        if (lbl != null)
+                        if (visuals != null)
                         {
-                            lbl.color = active ? SelectedTabTextColor : HudTextColor;
+                            visuals.SetForcedActive(active);
                         }
                     }
                 }
@@ -138,6 +192,21 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
             if (_backButton != null)
             {
                 _backButton.gameObject.SetActive(ShowBackButton);
+            }
+
+            if (!PauseMenu.IsOpen && EventSystem.current != null)
+            {
+                if (inspectVisible)
+                {
+                    if (!IsInspectButtonSelected(EventSystem.current.currentSelectedGameObject))
+                    {
+                        SelectDefaultInspectButton();
+                    }
+                }
+                else if (IsInspectButtonSelected(EventSystem.current.currentSelectedGameObject))
+                {
+                    EventSystem.current.SetSelectedGameObject(null);
+                }
             }
         }
 
@@ -211,7 +280,7 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
             int idx = i;
             var btn = CreateStitchedButton($"PlushTab_{i + 1}", _switchRow, $"Plush {i + 1}", 210f, 64f, 36f, font, () => OnSelectInspectIndex?.Invoke(idx));
             btn.transform.SetSiblingIndex(i + 1);
-            _plushTabs.Add((btn, btn.GetComponent<Image>(), btn.GetComponentInChildren<TMP_Text>()));
+            _plushTabs.Add((btn, btn.GetComponent<Image>(), btn.GetComponent<StitchedButtonVisuals>()));
         }
     }
 
@@ -261,20 +330,113 @@ public class MatchingButtonEyeFeedback : MonoBehaviour
 
         var button = go.GetComponent<Button>();
         button.targetGraphic = img;
-        button.transition = Selectable.Transition.ColorTint;
-        var colors = button.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = ButtonHighlightColor;
-        colors.pressedColor = new Color(0.82f, 0.68f, 0.75f, 1f);
-        colors.selectedColor = ButtonHighlightColor;
-        button.colors = colors;
+        var nav = button.navigation;
+        nav.mode = Navigation.Mode.Automatic;
+        button.navigation = nav;
+
+        bool useSpriteSwap = ButtonSprite != null && ButtonSelectedSprite != null;
+        if (useSpriteSwap)
+        {
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState
+            {
+                highlightedSprite = ButtonSelectedSprite,
+                pressedSprite = ButtonSelectedSprite,
+                selectedSprite = ButtonSelectedSprite,
+            };
+        }
+        else
+        {
+            button.transition = Selectable.Transition.ColorTint;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = ButtonHighlightColor;
+            colors.pressedColor = new Color(0.82f, 0.68f, 0.75f, 1f);
+            colors.selectedColor = ButtonHighlightColor;
+            button.colors = colors;
+        }
         button.onClick.AddListener(() => onClick?.Invoke());
 
         var label = CreateLabel("Label", rect, text, fontSize, HudTextColor, font,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width - 24f, height - 10f));
         label.raycastTarget = false;
 
+        var visuals = go.AddComponent<StitchedButtonVisuals>();
+        visuals.Initialize(label, HudTextColor, SelectedTabTextColor, useSpriteSwap);
+
         return button;
+    }
+
+    private sealed class StitchedButtonVisuals : MonoBehaviour,
+        ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
+    {
+        private TMP_Text _label;
+        private Color _normalColor;
+        private Color _highlightedColor;
+        private bool _swapLabelOnHighlight;
+        private bool _forcedActive;
+        private bool _selected;
+        private bool _hovered;
+
+        public void Initialize(TMP_Text label, Color normalColor, Color highlightedColor, bool swapLabelOnHighlight)
+        {
+            _label = label;
+            _normalColor = normalColor;
+            _highlightedColor = highlightedColor;
+            _swapLabelOnHighlight = swapLabelOnHighlight;
+            SyncColor();
+        }
+
+        public void SetForcedActive(bool active)
+        {
+            _forcedActive = active;
+            SyncColor();
+        }
+
+        void OnEnable()
+        {
+            _hovered = false;
+            _selected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
+            SyncColor();
+        }
+
+        void OnDisable()
+        {
+            _hovered = false;
+            _selected = false;
+            SyncColor();
+        }
+
+        public void OnSelect(BaseEventData eventData)
+        {
+            _selected = true;
+            SyncColor();
+        }
+
+        public void OnDeselect(BaseEventData eventData)
+        {
+            _selected = false;
+            SyncColor();
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _hovered = true;
+            SyncColor();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _hovered = false;
+            SyncColor();
+        }
+
+        private void SyncColor()
+        {
+            if (_label == null) return;
+            bool highlight = _forcedActive || (_swapLabelOnHighlight && (_selected || _hovered));
+            _label.color = highlight ? _highlightedColor : _normalColor;
+        }
     }
 
     private TMP_Text CreateLabel(string name, RectTransform parent, string text, float fontSize, Color color, TMP_FontAsset font, Vector2 anchor, Vector2 anchoredPos, Vector2 sizeDelta)

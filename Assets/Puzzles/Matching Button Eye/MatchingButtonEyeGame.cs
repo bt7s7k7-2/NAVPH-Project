@@ -124,9 +124,11 @@ public partial class MatchingButtonEyeGame : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsOpen) return;
+
         if (CurrentPhase == PuzzlePhase.Inspecting && Keyboard.current != null)
         {
-            if (!_singlePlushMode)
+            if (!_singlePlushMode && (Feedback == null || !Feedback.IsSwitchRowButtonSelected))
             {
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame || Keyboard.current.aKey.wasPressedThisFrame)
                 {
@@ -173,6 +175,7 @@ public partial class MatchingButtonEyeGame : MonoBehaviour
 
         CurrentInspectIndex = _initialPlushIndex;
         EnterInspectPhase(_initialPlushIndex);
+        Feedback?.SelectDefaultInspectButton();
     }
 
     private void EnterInspectPhase(int index)

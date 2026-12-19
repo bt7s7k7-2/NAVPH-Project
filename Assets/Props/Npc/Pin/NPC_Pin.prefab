@@ -85,6 +85,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b4e91c3a50842f69d2c84e1f3a65b09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::DialogueFlagSpriteSwap
-  Flag: s_pin_story_finished
+  Flag: s_pin_ear_sewn
   SpriteWhenFalse: {fileID: 21300000, guid: 8b92fcbc2d465f6f1a60eec080b43e00, type: 3}
   SpriteWhenTrue: {fileID: 21300000, guid: 531a1a1e2df840b88289c6065049518b, type: 3}
