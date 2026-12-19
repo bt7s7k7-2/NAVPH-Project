@@ -193,8 +193,8 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         if (LeftSprite != null)
         {
             var rt = LeftSprite.rectTransform;
-            rt.anchorMin = new Vector2(-0.06f, 0f);
-            rt.anchorMax = new Vector2(0.40f, 0.82f);
+            rt.anchorMin = new Vector2(0.02f, 0f);
+            rt.anchorMax = new Vector2(0.40f, 0.76f);
             rt.pivot = new Vector2(0f, 0f);
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = Vector2.zero;
@@ -204,7 +204,7 @@ public partial class DialogueGui : MonoBehaviour, IDialogueHost
         {
             var rt = RightSprite.rectTransform;
             rt.anchorMin = new Vector2(0.60f, 0f);
-            rt.anchorMax = new Vector2(1.09f, 0.86f);
+            rt.anchorMax = new Vector2(0.98f, 0.80f);
             rt.pivot = new Vector2(1f, 0f);
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = Vector2.zero;
