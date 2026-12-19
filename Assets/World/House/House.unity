@@ -534,7 +534,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.875, y: 1.875, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2041667887}
@@ -626,7 +626,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.6, y: -0.45, z: 0}
-  m_LocalScale: {x: 1.875, y: 1.875, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2041667887}
@@ -741,7 +741,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Radius
-      value: 0.8
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 3238996687065004514, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_text
@@ -823,6 +823,8 @@ MonoBehaviour:
   - Flag: s_pin_ear_retrieved
     ActiveState: 0
   - Flag: s_scissors_taken
+    ActiveState: 1
+  - Flag: s_pin_fabric_found
     ActiveState: 1
 --- !u!1001 &1343204861
 PrefabInstance:
@@ -1129,6 +1131,10 @@ PrefabInstance:
       propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_Radius
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Name
       value: HouseExit
@@ -1368,7 +1374,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Radius
-      value: 0.8
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 3238996687065004514, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_text
@@ -1567,6 +1573,7 @@ MonoBehaviour:
   ReachPosition: {x: 2.35, y: -0.45, z: 0}
   GrabPosition: {x: 0.58, y: -0.87, z: 0}
   DoorLightTargetAlpha: 0.4
+  TearSound: {fileID: 8300000, guid: 857fb075df360f24bb07928677252b00, type: 3}
 --- !u!1 &1413453698
 GameObject:
   m_ObjectHideFlags: 0
@@ -1660,9 +1667,14 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d1e2f3a4b5c64789a0b1c2d3e4f50201, type: 3}
   - {fileID: 21300000, guid: d1e2f3a4b5c64789a0b1c2d3e4f50202, type: 3}
   - {fileID: 21300000, guid: d1e2f3a4b5c64789a0b1c2d3e4f50203, type: 3}
+  PinEarMusic: {fileID: 0}
+  TeddyFinaleMusic: {fileID: 8300000, guid: fa19137c87d9cf54891ba1e1ae18f6f5, type: 3}
   FadeDuration: 0.45
   FrameHoldDuration: 1.9
   MinHoldBeforeSkip: 0.35
+  EndingFont: {fileID: 11400000, guid: bf1b77a0040098bd9bb4d2608058ab7a, type: 2}
+  EndingText: TO BE CONTINUED
+  EndingHoldDuration: 3
 --- !u!1001 &1413453600
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1713,7 +1725,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Radius
-      value: 0.9
+      value: 0.55
       objectReference: {fileID: 0}
     - target: {fileID: 3238996687065004514, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_text

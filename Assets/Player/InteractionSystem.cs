@@ -21,8 +21,13 @@ public class InteractionSystem : MonoBehaviour
     void Update()
     {
         var playerPosition = transform.position;
+        bool suppressed = HouseIntroCutscene.IsPlaying
+            || SlideshowCutsceneOverlay.IsPlaying
+            || (DialogueGui.Instance != null && DialogueGui.Instance.gameObject.activeInHierarchy);
         // Find the closest interactive object, that one will be interacted with -- if no objects are close enough, this returns null
-        var activeObject = _relevantObjects.OrderBy(v => Vector3.SqrMagnitude(v.transform.position - playerPosition)).FirstOrDefault();
+        var activeObject = suppressed
+            ? null
+            : _relevantObjects.OrderBy(v => Vector3.SqrMagnitude(v.transform.position - playerPosition)).FirstOrDefault();
 
         // Trigger events on the objects so they can show or hide their prompts
         if (activeObject != _lastActiveObject)

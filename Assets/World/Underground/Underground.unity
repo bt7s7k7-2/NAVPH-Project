@@ -1069,7 +1069,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Radius
-      value: 0.75
+      value: 0.55
       objectReference: {fileID: 0}
     - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -1172,7 +1172,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: m_Radius
-      value: 0.95
+      value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
       propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_Target

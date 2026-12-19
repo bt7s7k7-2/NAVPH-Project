@@ -24,7 +24,11 @@ public partial class HouseIntroCutscene : MonoBehaviour
     [Header("Door Light")]
     public float DoorLightTargetAlpha = 0.4f;
 
+    [Header("Audio")]
+    public AudioClip TearSound;
+
     [AutoStaticsCleanup] public static HouseIntroCutscene Instance { get; private set; }
+    [AutoStaticsCleanup] public static bool IsPlaying { get; private set; }
 
     private Vector3 _teddyBasePos;
     private bool _hasTeddyBasePos;
@@ -42,9 +46,9 @@ public partial class HouseIntroCutscene : MonoBehaviour
             _hasTeddyBasePos = true;
 
             var triggerCollider = TeddyTransform.GetComponentInChildren<CircleCollider2D>();
-            if (triggerCollider != null && triggerCollider.radius < 1.8f)
+            if (triggerCollider != null)
             {
-                triggerCollider.radius = 1.8f;
+                triggerCollider.radius = 1.1f;
             }
         }
 
@@ -66,7 +70,11 @@ public partial class HouseIntroCutscene : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+        {
+            Instance = null;
+            IsPlaying = false;
+        }
     }
 
     public static void PlayReachBeat()
@@ -97,6 +105,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
 
     private async void RunReachBeatAsync()
     {
+        IsPlaying = true;
         DialogueGui.Instance?.CloseForTransition();
         var playerMap = InputSystem.actions?.FindActionMap("Player", throwIfNotFound: false);
         playerMap?.Disable();
@@ -109,7 +118,8 @@ public partial class HouseIntroCutscene : MonoBehaviour
             // Room starts trembling before the hand appears
             await ShakeCameraAndTeddy(cam, camBasePos, 0.75f, 0.045f, 0.03f);
 
-            // Giant open hand creeps in from the right toward Teddy
+            // Giant open hand creeps in from the right toward Teddy as room music fades to silence
+            GameAudio.FadeMusic(0f, 1.35f);
             if (ArmRenderer != null)
             {
                 if (ArmOpenSprite != null) ArmRenderer.sprite = ArmOpenSprite;
@@ -123,6 +133,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
         }
         finally
         {
+            IsPlaying = false;
             if (cam != null) cam.transform.position = camBasePos;
             if (_hasTeddyBasePos && TeddyTransform != null) TeddyTransform.localPosition = _teddyBasePos;
         }
@@ -133,6 +144,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
 
     private async void RunTearBeatAsync()
     {
+        IsPlaying = true;
         DialogueGui.Instance?.CloseForTransition();
         var playerMap = InputSystem.actions?.FindActionMap("Player", throwIfNotFound: false);
         playerMap?.Disable();
@@ -150,8 +162,9 @@ public partial class HouseIntroCutscene : MonoBehaviour
                 // Hand lunges down onto Teddy
                 await MoveArm(ArmRenderer.transform.localPosition, GrabPosition, 0.32f, cam, camBasePos, 0.04f);
 
-                // Hand clamps shut and tears Teddy apart
+                // Hand clamps shut and tears Teddy apart in silence
                 if (ArmClosedSprite != null) ArmRenderer.sprite = ArmClosedSprite;
+                GameAudio.PlaySound(TearSound);
                 await ShakeCameraAndTeddy(cam, camBasePos, 0.55f, 0.11f, 0.08f);
 
                 // Mark Teddy broken so sprite swaps to torn right as the hand pulls away
@@ -159,15 +172,18 @@ public partial class HouseIntroCutscene : MonoBehaviour
                 state.Machine.s_teddy_broken = true;
                 ((DialogueMachine.DialogueImpl.IContext)state).NotifyFlagChange();
 
-                // Pull the closed fist back out of the room
+                // Pull the closed fist back out of the room while music slowly fades back in
+                GameAudio.FadeMusic(1f, 2.2f);
                 await MoveArm(GrabPosition, OffscreenPosition, 0.95f, cam, camBasePos, 0.03f);
                 ArmRenderer.gameObject.SetActive(false);
             }
             else
             {
+                GameAudio.PlaySound(TearSound);
                 var state = DialogueState.GetInstance();
                 state.Machine.s_teddy_broken = true;
                 ((DialogueMachine.DialogueImpl.IContext)state).NotifyFlagChange();
+                GameAudio.FadeMusic(1f, 2.0f);
             }
 
             // Brief pause, then doors creak open and yellow light shines in
@@ -191,6 +207,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
         }
         finally
         {
+            IsPlaying = false;
             if (cam != null) cam.transform.position = camBasePos;
             if (_hasTeddyBasePos && TeddyTransform != null) TeddyTransform.localPosition = _teddyBasePos;
             if (!SceneTransition.IsTransitioning)

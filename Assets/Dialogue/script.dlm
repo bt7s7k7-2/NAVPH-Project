@@ -234,10 +234,21 @@ after_jar_sorted:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 STATE s_pin_quest_given DEFAULT (bool)false
+STATE s_pin_fabric_found DEFAULT (bool)false
 STATE s_pin_ear_retrieved DEFAULT (bool)false
 STATE s_pin_ear_sewn DEFAULT (bool)false
 STATE s_pin_story_finished DEFAULT (bool)false
 STATE s_pin_idle_index DEFAULT (int)0
+
+bush_empty:
+    c_narrator \ <i>Nothing here.</i>
+    HALT
+
+bush_fabric:
+    RUN s_pin_fabric_found = true
+    RUN ctx.NotifyFlagChange()
+    c_narrator \ <i>Found fabric!</i>
+    HALT
 
 npc_pin:
     IF s_pin_story_finished {
@@ -637,6 +648,15 @@ after_zip_puzzle:
     HALT
 
     // After this conversation, you can either go find a box of voiceboxes somewhere around Zip, or go further as Zip told you. You can find the voiceboxes anytime after he told you about them, but when you’ll be fixing your teddy, the game will tell you that you’re still missing a piece. When you go further, you see Loom standing there in a dark forest, almost blending in. Once you interact with him:
+
+STATE s_voicebox_box_found DEFAULT (bool)false
+
+bush_voicebox_box:
+    RUN s_voicebox_box_found = true
+    RUN ctx.NotifyFlagChange()
+    c_narrator \ <i>Found a box of voiceboxes hidden behind the flowers!</i>
+    RUN ctx.OpenVoiceBoxSelection()
+    HALT
 
 npc_voicebox_box:
     IF !s_voicebox_picked {
