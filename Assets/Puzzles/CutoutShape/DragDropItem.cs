@@ -22,6 +22,7 @@ public class DragDropItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     public CanvasGroup CanvasGroup { get; protected set; }
 
     private TransitionController.FlipState? _dragStart = null;
+    public bool IsBeingDragged => _dragStart != null;
     private Canvas _canvas;
 
     void Awake()
@@ -121,6 +122,5 @@ public class DragDropItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         CanvasGroup.blocksRaycasts = false;
         CanvasGroup.alpha = 0.0f;
-        enabled = false;
     }
 }

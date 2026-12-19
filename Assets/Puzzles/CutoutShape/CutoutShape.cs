@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -17,6 +19,7 @@ public class CutoutShape : MonoBehaviour
     public TextMeshProUGUI InstructionOutput;
     public GameObject ContinueButton;
     public bool DebugSkipCuttingStage = false;
+    public bool DebugSkipEntirePuzzle = false;
     public Image StageTransitionOverlay;
     public float StageTransitionFadeDuration = 0.25f;
 
@@ -35,10 +38,21 @@ public class CutoutShape : MonoBehaviour
     [Header("Sewing Stage")]
     public GameObject SewingStageContainer;
     public DragDropItem[] Ears;
-    public CanvasGroup EarDestination;
+    public DragDropItem EarDestination;
     public float EarAppearDuration = 0.25f;
     public float EarAppearStagger = 0.25f;
     public float EarDestinationSnapDuration = 0.25f;
+    public GameObject EarDropArea;
+    public MouseLinePainter SewingPainter;
+
+    public UnityEvent OnComplete;
+    public void Complete()
+    {
+        // Disable the return animation, make sure the ear stays in the item area
+        EarDestination.Transitions.enabled = false;
+
+        OnComplete.Invoke();
+    }
 
     public enum State
     {
@@ -50,15 +64,20 @@ public class CutoutShape : MonoBehaviour
         CuttingToSewingTransition,
         BeforeSewing,
         Sewing,
+        SewingFinished,
     }
 
     protected State _state = State.Uninitialised;
     private float? _cuttingPrecision = null;
     private int _cutFabricCount = 0;
     private int _earsForSewingCount = 0;
+    private InputAction _sewingAction;
+    private bool _sewingFailed = false;
 
     void Start()
     {
+        _sewingAction = InputSystem.actions.FindAction("Jump", true);
+
         foreach (var ear in Ears)
         {
             ear.OnDropped.AddListener(async () =>
@@ -71,7 +90,6 @@ public class CutoutShape : MonoBehaviour
                 var target = TransitionController.FlipState.Capture(EarDestination.transform);
 
                 ear.Transitions.Execute(state.TransitionTo(target, ear.Visuals, EarDestinationSnapDuration, TransitionController.Transition.CUBIC_INTERPOLATION));
-                await Awaitable.WaitForSecondsAsync(EarDestinationSnapDuration * 0.5f);
 
                 await ear.Transitions.Execute(TransitionController.Transition.Create(
                     ear.Visuals.rotation, EarDestination.transform.rotation,
@@ -82,8 +100,9 @@ public class CutoutShape : MonoBehaviour
 
                 if (isFirst)
                 {
-                    // This is the first ear, show the destination item
-                    EarDestination.alpha = 1.0f;
+                    // This is the first ear, show the destination item, but do not make it draggable yet
+                    EarDestination.Show();
+                    EarDestination.enabled = false;
                 }
 
                 ear.gameObject.SetActive(false);
@@ -136,9 +155,43 @@ public class CutoutShape : MonoBehaviour
         }
     }
 
+    public void SetSewingFailed()
+    {
+        _sewingFailed = true;
+    }
+
+    void Update()
+    {
+        if (DebugSkipEntirePuzzle)
+        {
+            DebugSkipEntirePuzzle = false;
+            Complete();
+        }
+
+        if (_state == State.Sewing)
+        {
+            SewingPainter.MouseStateOverride = EarDestination.IsBeingDragged && _sewingAction.IsPressed() && !_sewingFailed
+                ? MouseLinePainter.CustomMouseState.Pressed
+                : MouseLinePainter.CustomMouseState.Released;
+
+            if (!_sewingAction.IsPressed())
+            {
+                _sewingFailed = false;
+            }
+
+            InstructionOutput.text = 0 switch
+            {
+                _ when _sewingFailed => "Oops! Try to keep the thread on the edge.",
+                _ when EarDestination.IsBeingDragged => "Sew the ears together at their edges. Press Space to start the sewing machine.",
+                _ => "Grab the ear with your mouse",
+            };
+        }
+    }
+
     // Indirection to be called from an UnityEvent; setting enum arguments doesn't seem to work
     public void SetState_FabricAnimation() => SetState(State.FabricAnimation);
     public void SetState_FabricResult() => SetState(State.FabricResult);
+    public void SetState_SewingFinished() => SetState(State.SewingFinished);
 
     public void SubmitCuttingPrecision(float precision)
     {
@@ -157,6 +210,11 @@ public class CutoutShape : MonoBehaviour
 
 
         InstructionOutput.text = result;
+    }
+
+    public void SubmitSewingPrecision(float precision)
+    {
+
     }
 
     public async void SetState(State newState)
@@ -198,7 +256,8 @@ public class CutoutShape : MonoBehaviour
                 UpdateProgressOutput();
 
                 foreach (var ear in Ears) ear.gameObject.SetActive(false);
-                EarDestination.alpha = 0.0f;
+                EarDestination.Hide();
+                SewingPainter.gameObject.SetActive(false);
 
                 if (!DebugSkipCuttingStage)
                 {
@@ -292,6 +351,7 @@ public class CutoutShape : MonoBehaviour
                 {
                     CuttingStageContainer.SetActive(false);
                     SewingStageContainer.SetActive(true);
+                    EarDropArea.SetActive(true);
 
                     InstructionOutput.text = "Place both parts of the ear under the sewing machine";
 
@@ -317,7 +377,14 @@ public class CutoutShape : MonoBehaviour
                     break;
                 }
             case State.Sewing:
-                InstructionOutput.text = "Grab the ear with your mouse and press Space to start the sewing machine";
+                EarDropArea.SetActive(false);
+                EarDestination.enabled = true;
+                SewingPainter.gameObject.SetActive(true);
+                break;
+            case State.SewingFinished:
+                InstructionOutput.text = "Good work! Drop the completed ear back.";
+                EarDestination.Payload = "SewedEar";
+                SewingPainter.AllowDrawing = false;
                 break;
         }
     }

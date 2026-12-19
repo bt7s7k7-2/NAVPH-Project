@@ -15,6 +15,13 @@ public class MouseLinePainter : MonoBehaviour
     public UnityEvent OnDrawingUpdate;
     public UnityEvent OnDrawingFinished;
 
+    public Transform MousePositionOverride;
+    public enum CustomMouseState
+    {
+        None, Released, Pressed
+    }
+    public CustomMouseState MouseStateOverride;
+
     protected Vector2? _lastPosition = null;
     protected Vector3[] _points;
     protected int _pointCount = 0;
@@ -52,6 +59,11 @@ public class MouseLinePainter : MonoBehaviour
         bool isPressed = (_click != null && _click.IsPressed()) ||
                          (Mouse.current != null && Mouse.current.leftButton.isPressed);
 
+        if (MouseStateOverride != CustomMouseState.None)
+        {
+            isPressed = MouseStateOverride == CustomMouseState.Pressed;
+        }
+
         if (isPressed)
         {
             if (Camera.main == null || Mouse.current == null || Renderer == null)
@@ -60,6 +72,12 @@ public class MouseLinePainter : MonoBehaviour
             }
 
             var position = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+
+            if (MousePositionOverride != null)
+            {
+                position = MousePositionOverride.position;
+            }
+
             position = transform.InverseTransformPoint(position);
             position = new Vector3(
                 Mathf.Clamp(position.x, -0.5f, 0.5f),

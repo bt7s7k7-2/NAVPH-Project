@@ -52,6 +52,18 @@ public class DrawingComparer : MonoBehaviour
             return From(points, resamplingResolution, normalizeScale);
         }
 
+        public static float GetPathLength(Vector3[] points)
+        {
+            float length = 0.0f;
+
+            for (int i = 0; i < points.Length - 1; i++)
+            {
+                length += Vector2.Distance(points[i], points[i + 1]);
+            }
+
+            return length;
+        }
+
         public static NormalizedDrawing From(Vector3[] points, int resamplingResolution, bool normalizeScale = false)
         {
             var samples = new List<Vector2>(Mathf.Max(0, resamplingResolution));
@@ -60,11 +72,7 @@ public class DrawingComparer : MonoBehaviour
                 return new NormalizedDrawing(samples, 0.0f, 0.0f);
             }
 
-            float length = 0.0f;
-            for (int i = 0; i < points.Length - 1; i++)
-            {
-                length += Vector2.Distance(points[i], points[i + 1]);
-            }
+            var length = GetPathLength(points);
 
             if (length <= 1e-5f)
             {
