@@ -101,8 +101,8 @@ public partial class SceneTransition : MonoBehaviour
 internal sealed partial class SceneTransitionFader : MonoBehaviour
 {
     private const float FadeOutDuration = 0.35f;
-    private const float HoldBlackDuration = 0.08f;
-    private const float FadeInDuration = 0.35f;
+    private const float HoldBlackDuration = 0.5f;
+    private const float FadeInDuration = 0.6f;
 
     [AutoStaticsCleanup] private static SceneTransitionFader _instance = null;
 

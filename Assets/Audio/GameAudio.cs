@@ -10,9 +10,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Music and sound effects for the whole game. Every scene has its own music, changed while the
-/// screen is black. Outside, the music follows the story: a character's music starts when the player
-/// talks to them.
+/// Music and sound effects for the whole game. Every scene has its own music, which changes during
+/// the fade to black between scenes. Outside, the music follows the story: a character's music starts
+/// when the player talks to them.
 /// </summary>
 public partial class GameAudio : MonoBehaviour
 {
@@ -41,12 +41,14 @@ public partial class GameAudio : MonoBehaviour
     public AudioClip ClickSound;
     // Music stays a bit under the sound effects
     [Range(0.0f, 1.0f)] public float MusicVolume = 0.8f;
+    public float FadeTime = 0.5f;
 
     [AutoStaticsCleanup] private static GameAudio _instance;
 
     private int _character;
     private float _fade;
     private float _cutsceneVolume = 1.0f;
+    private bool _wasTransitioning;
     private Coroutine _change;
     private Coroutine _cutscene;
     private InputAction _click;
@@ -66,9 +68,9 @@ public partial class GameAudio : MonoBehaviour
         if (clip != null) _instance.SoundSource.PlayOneShot(clip);
     }
 
-    public static void PlayMusic(AudioClip clip) => _instance.ChangeMusic(clip);
+    public static void PlayMusic(AudioClip clip) => _instance.Run(_instance.Change(clip));
 
-    public static void PlaySceneMusic() => _instance.ChangeMusic(_instance.SceneClip());
+    public static void PlaySceneMusic() => PlayMusic(_instance.SceneClip());
 
     /// <summary>
     /// For cutscenes, makes the music quieter or silent for a while. A new scene brings it back.
@@ -98,6 +100,10 @@ public partial class GameAudio : MonoBehaviour
 
     void Update()
     {
+        // The music fades out together with the picture when a scene change starts
+        if (SceneTransition.IsTransitioning && !_wasTransitioning) Run(FadeTo(0.0f));
+        _wasTransitioning = SceneTransition.IsTransitioning;
+
         MusicSource.volume = MusicVolume * _fade * _cutsceneVolume;
         if (ButtonPressed()) PlaySound(ClickSound);
     }
@@ -128,23 +134,32 @@ public partial class GameAudio : MonoBehaviour
         return Scenes.Find(music => music.Scene == scene)?.Clip;
     }
 
-    private void ChangeMusic(AudioClip clip)
+    private void Run(IEnumerator change)
     {
         if (_change != null) StopCoroutine(_change);
-        _change = StartCoroutine(Change(clip));
+        _change = StartCoroutine(change);
     }
 
-    // The old music fades out while the screen is black, then the new one fades in with the picture
+    // The old music fades out first, the same music just comes back up
     private IEnumerator Change(AudioClip clip)
     {
         if (MusicSource.clip != clip)
         {
-            yield return Fade(_fade, 0.0f, ScreenFade.BlackTime, value => _fade = value);
+            yield return FadeTo(0.0f);
             MusicSource.clip = clip;
             MusicSource.Play();
         }
 
-        yield return Fade(_fade, 1.0f, ScreenFade.FadeTime, value => _fade = value);
+        yield return FadeTo(1.0f);
+    }
+
+    private IEnumerator FadeTo(float target)
+    {
+        while (_fade != target)
+        {
+            _fade = Mathf.MoveTowards(_fade, target, Time.unscaledDeltaTime / FadeTime);
+            yield return null;
+        }
     }
 
     private static IEnumerator Fade(float from, float to, float seconds, Action<float> set)

@@ -63,6 +63,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: fa19137c87d9cf54891ba1e1ae18f6f5, type: 3}
   - Scene: Matching Button Eye
     Clip: {fileID: 8300000, guid: e04f92238ef043f44a8d1010362a8cf6, type: 3}
+  - Scene: Underground
+    Clip: {fileID: 8300000, guid: 229606f90e7d1fb41b28eb6722651457, type: 3}
   OutsideScene: Outside
   OutsideCharacters:
   - Dialogue: npc_pin
