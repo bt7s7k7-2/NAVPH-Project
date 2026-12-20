@@ -239,6 +239,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7473888759728560781, guid: 288274327177d808baedbb3044277a69, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1900000102}
+    - targetCorrespondingSourceObject: {fileID: 7473888759728560781, guid: 288274327177d808baedbb3044277a69, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000103}
   m_SourcePrefab: {fileID: 100100000, guid: 288274327177d808baedbb3044277a69, type: 3}
 --- !u!1 &1900000101 stripped
 GameObject:
@@ -260,6 +263,21 @@ MonoBehaviour:
   Flag: s_loom_leading_to_backyard
   ActiveState: 2
   AdditionalConditions: []
+--- !u!114 &1900000103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e91c3a50842f69d2c84e1f3a65b09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagSpriteSwap
+  Flag: s_loom_flower_given
+  SpriteWhenFalse: {fileID: 21300000, guid: b048a480d33d3334cb04176a707432a1, type: 3}
+  SpriteWhenTrue: {fileID: 21300000, guid: b2c3d4e5f6a748229000000000000011, type: 3}
 --- !u!1001 &316587571
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2554,6 +2572,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3680551100190091262, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1900000232}
+    - targetCorrespondingSourceObject: {fileID: 3680551100190091262, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000233}
   m_SourcePrefab: {fileID: 100100000, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
 --- !u!1 &1900000231 stripped
 GameObject:
@@ -2574,9 +2595,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::DialogueFlagBinding
   Flag: s_loom_leading_to_backyard
   ActiveState: 1
-  AdditionalConditions:
-  - Flag: s_loom_story_finished
-    ActiveState: 0
+  AdditionalConditions: []
+--- !u!114 &1900000233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e91c3a50842f69d2c84e1f3a65b09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagSpriteSwap
+  Flag: s_loom_flower_given
+  SpriteWhenFalse: {fileID: 21300000, guid: b048a480d33d3334cb04176a707432a1, type: 3}
+  SpriteWhenTrue: {fileID: 21300000, guid: b2c3d4e5f6a748229000000000000012, type: 3}
 --- !u!1 &1900000240
 GameObject:
   m_ObjectHideFlags: 0
@@ -3967,6 +4001,9 @@ MonoBehaviour:
   GradientSprite: {fileID: 21300000, guid: a1b2c3d4e5f647119000000000000001, type: 3}
   ScribblesClip: {fileID: 32900000, guid: a1b2c3d4e5f647119000000000000002, type: 3}
   ScribblesMaterial: {fileID: 2100000, guid: a1b2c3d4e5f647119000000000000004, type: 2}
+  MessageFont: {fileID: 12800000, guid: e1f2a3b4c5d64789a0b1c2d3e4f50002, type: 3}
+  BarrierMessage: "something feels unfinished...\n\nthe stitches aren't complete..."
+  MessageFontSize: 62
   Gates:
   - RequiredFlag: s_jar_story_finished
     StartX: 2.5
@@ -3985,9 +4022,11 @@ MonoBehaviour:
   WorldGradientHeight: 14
   WorldGradientExtraRight: 3
   ReturnOffset: 0.5
-  FadeToBlackDuration: 0.2
-  HoldBlackDuration: 0.25
-  FadeFromBlackDuration: 0.5
+  FadeToBlackDuration: 0.25
+  ScribblesFadeInDuration: 0.3
+  ScribblesHoldDuration: 2.2
+  ScribblesFadeOutDuration: 0.9
+  FadeFromBlackDuration: 1
   OverlayCanvasSortingOrder: 500
 --- !u!1001 &1900000510
 PrefabInstance:
@@ -6120,6 +6159,250 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: df61685ee7367a84889ea6462096b461, type: 3}
+--- !u!1001 &1900000680
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 663219721084591635, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_Radius
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3238996687065004514, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_text
+      value: "Pick\n\u02C7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1900000682}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Trigger
+      objectReference: {fileID: 0}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: DialogueTrigger, Game
+      objectReference: {fileID: 0}
+    - target: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_Name
+      value: HouseFlower_Left
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000682}
+    - targetCorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000683}
+  m_SourcePrefab: {fileID: 100100000, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+--- !u!1 &1900000681 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+  m_PrefabInstance: {fileID: 1900000680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1900000682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4805463a7d50a38cfb81520dec22d15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueTrigger
+  Label: house_flower
+--- !u!114 &1900000683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08918aee63c69f35c821bd7f3f109ef1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagBinding
+  Flag: s_house_flower_picked
+  ActiveState: 2
+  AdditionalConditions:
+  - Flag: s_loom_leading_to_backyard
+    ActiveState: 0
+--- !u!1001 &1900000690
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 663219721084591635, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1909469296766565139, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2541360398941533381, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_Radius
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3238996687065004514, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_text
+      value: "Pick\n\u02C7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1900000692}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Trigger
+      objectReference: {fileID: 0}
+    - target: {fileID: 3332664869606109252, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: OnInteract.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: DialogueTrigger, Game
+      objectReference: {fileID: 0}
+    - target: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      propertyPath: m_Name
+      value: HouseFlower_Right
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000692}
+    - targetCorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1900000693}
+  m_SourcePrefab: {fileID: 100100000, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+--- !u!1 &1900000691 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7731863333261201313, guid: 61bd0c041d9255a34aa53989b77e7dc7, type: 3}
+  m_PrefabInstance: {fileID: 1900000690}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1900000692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4805463a7d50a38cfb81520dec22d15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueTrigger
+  Label: house_flower
+--- !u!114 &1900000693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08918aee63c69f35c821bd7f3f109ef1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagBinding
+  Flag: s_house_flower_picked
+  ActiveState: 2
+  AdditionalConditions:
+  - Flag: s_loom_leading_to_backyard
+    ActiveState: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6178,3 +6461,5 @@ SceneRoots:
   - {fileID: 1900000660}
   - {fileID: 1900000670}
   - {fileID: 7350214540}
+  - {fileID: 1900000680}
+  - {fileID: 1900000690}

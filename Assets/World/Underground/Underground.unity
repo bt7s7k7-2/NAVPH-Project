@@ -1295,6 +1295,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3680551100190091262, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2100000302}
+    - targetCorrespondingSourceObject: {fileID: 3680551100190091262, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2100000303}
   m_SourcePrefab: {fileID: 100100000, guid: 794c4bbe80e9662018552eb1bb1a4cb9, type: 3}
 --- !u!1 &2100000301 stripped
 GameObject:
@@ -1316,6 +1319,21 @@ MonoBehaviour:
   Flag: s_underground_core_picked
   ActiveState: 2
   AdditionalConditions: []
+--- !u!114 &2100000303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e91c3a50842f69d2c84e1f3a65b09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DialogueFlagSpriteSwap
+  Flag: s_loom_flower_given
+  SpriteWhenFalse: {fileID: 21300000, guid: b048a480d33d3334cb04176a707432a1, type: 3}
+  SpriteWhenTrue: {fileID: 21300000, guid: b2c3d4e5f6a748229000000000000012, type: 3}
 --- !u!1 &1752254638
 GameObject:
   m_ObjectHideFlags: 0

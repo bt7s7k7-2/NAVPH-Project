@@ -1,6 +1,7 @@
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 /// <summary>
 /// Plays the opening House cutscene where a giant hand reaches in from the right,
@@ -32,6 +33,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
 
     private Vector3 _teddyBasePos;
     private bool _hasTeddyBasePos;
+    private Canvas _rightCoverCanvas;
 
     private void Awake()
     {
@@ -56,6 +58,31 @@ public partial class HouseIntroCutscene : MonoBehaviour
         {
             ArmRenderer.transform.localPosition = OffscreenPosition;
             ArmRenderer.gameObject.SetActive(false);
+
+            // Screen-space black bar over the right border during the intro cutscene so the arm never peeks out even while the camera shakes
+            var canvasGo = new GameObject("IntroArmRightCoverCanvas");
+            canvasGo.transform.SetParent(transform, false);
+            _rightCoverCanvas = canvasGo.AddComponent<Canvas>();
+            _rightCoverCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _rightCoverCanvas.sortingOrder = -1;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var barGo = new GameObject("RightBlackBar");
+            barGo.transform.SetParent(canvasGo.transform, false);
+            var barImg = barGo.AddComponent<Image>();
+            barImg.color = Color.black;
+            barImg.raycastTarget = false;
+            var rt = barImg.rectTransform;
+            rt.anchorMin = new Vector2(1f, 0f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.sizeDelta = new Vector2(92f, 0f);
+            rt.anchoredPosition = Vector2.zero;
+            _rightCoverCanvas.enabled = false;
         }
 
         bool alreadyBroken = DialogueState.GetInstance().Machine.s_teddy_broken;
@@ -106,6 +133,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
     private async void RunReachBeatAsync()
     {
         IsPlaying = true;
+        if (_rightCoverCanvas != null) _rightCoverCanvas.enabled = true;
         DialogueGui.Instance?.CloseForTransition();
         var playerMap = InputSystem.actions?.FindActionMap("Player", throwIfNotFound: false);
         playerMap?.Disable();
@@ -119,14 +147,14 @@ public partial class HouseIntroCutscene : MonoBehaviour
             await ShakeCameraAndTeddy(cam, camBasePos, 0.75f, 0.045f, 0.03f);
 
             // Giant open hand creeps in from the right toward Teddy as room music fades to silence
-            GameAudio.FadeMusic(0f, 1.35f);
+            GameAudio.FadeMusic(0f, 2.1f);
             if (ArmRenderer != null)
             {
                 if (ArmOpenSprite != null) ArmRenderer.sprite = ArmOpenSprite;
                 ArmRenderer.transform.localPosition = OffscreenPosition;
                 ArmRenderer.gameObject.SetActive(true);
 
-                await MoveArm(OffscreenPosition, ReachPosition, 1.35f, cam, camBasePos, 0.025f);
+                await MoveArm(OffscreenPosition, ReachPosition, 2.1f, cam, camBasePos, 0.025f);
             }
 
             await Awaitable.WaitForSecondsAsync(0.25f);
@@ -145,6 +173,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
     private async void RunTearBeatAsync()
     {
         IsPlaying = true;
+        if (_rightCoverCanvas != null) _rightCoverCanvas.enabled = true;
         DialogueGui.Instance?.CloseForTransition();
         var playerMap = InputSystem.actions?.FindActionMap("Player", throwIfNotFound: false);
         playerMap?.Disable();
@@ -208,6 +237,7 @@ public partial class HouseIntroCutscene : MonoBehaviour
         finally
         {
             IsPlaying = false;
+            if (_rightCoverCanvas != null) _rightCoverCanvas.enabled = false;
             if (cam != null) cam.transform.position = camBasePos;
             if (_hasTeddyBasePos && TeddyTransform != null) TeddyTransform.localPosition = _teddyBasePos;
             if (!SceneTransition.IsTransitioning)

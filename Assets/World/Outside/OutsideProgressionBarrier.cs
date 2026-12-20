@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -7,9 +8,9 @@ using UnityEngine.Video;
 
 /// <summary>
 /// Soft progression barrier for the Outside scene.
-/// When the player walks past an unfinished NPC toward the next one, a dark gradient and animated
-/// scribbles creep over the screen; before reaching the next NPC, the screen fades completely to
-/// black and returns the player to where the gradient began.
+/// When the player walks past an unfinished NPC toward the next one, the screen gradually fades
+/// to black; once fully black, plays scribbles.mov fullscreen as-is with white distorted text,
+/// returns the player to where the gradient began, and fades back in.
 /// </summary>
 public class OutsideProgressionBarrier : MonoBehaviour
 {
@@ -18,9 +19,9 @@ public class OutsideProgressionBarrier : MonoBehaviour
     {
         [Tooltip("Dialogue flag that must become true before the player can pass this gate.")]
         public string RequiredFlag;
-        [Tooltip("World X where the gradient and scribbles start appearing, and where the player is returned.")]
+        [Tooltip("World X where the gradient starts appearing, and where the player is returned.")]
         public float StartX;
-        [Tooltip("World X where the screen hits complete black and teleports the player back to StartX.")]
+        [Tooltip("World X where the screen hits complete black and triggers the scribbles screen.")]
         public float BlockX;
     }
 
@@ -28,6 +29,12 @@ public class OutsideProgressionBarrier : MonoBehaviour
     public Sprite GradientSprite;
     public VideoClip ScribblesClip;
     public Material ScribblesMaterial;
+    public Font MessageFont;
+
+    [Header("Barrier Message")]
+    [TextArea(2, 4)]
+    public string BarrierMessage = "something feels unfinished...\n\nthe stitches aren't complete...";
+    public float MessageFontSize = 62f;
 
     [Header("Gates (Ordered Left to Right)")]
     public List<BarrierGate> Gates = new()
@@ -46,9 +53,11 @@ public class OutsideProgressionBarrier : MonoBehaviour
 
     [Header("Transition Timing")]
     public float ReturnOffset = 0.5f;
-    public float FadeToBlackDuration = 0.2f;
-    public float HoldBlackDuration = 0.25f;
-    public float FadeFromBlackDuration = 0.5f;
+    public float FadeToBlackDuration = 0.25f;
+    public float ScribblesFadeInDuration = 0.3f;
+    public float ScribblesHoldDuration = 2.2f;
+    public float ScribblesFadeOutDuration = 0.9f;
+    public float FadeFromBlackDuration = 1.0f;
     public int OverlayCanvasSortingOrder = 500;
 
     private Transform _playerTransform;
@@ -59,9 +68,12 @@ public class OutsideProgressionBarrier : MonoBehaviour
     private SpriteRenderer _worldBlackExtensionRenderer;
     private Sprite _solidPixelSprite;
     private Texture2D _solidPixelTexture;
+
     private Canvas _overlayCanvas;
-    private RawImage _scribblesImage;
     private Image _blackCurtainImage;
+    private RawImage _scribblesImage;
+    private TextMeshProUGUI _messageText;
+    private TMP_FontAsset _runtimeFontAsset;
     private VideoPlayer _videoPlayer;
     private RenderTexture _scribblesRT;
 
@@ -105,6 +117,12 @@ public class OutsideProgressionBarrier : MonoBehaviour
             _scribblesRT.Release();
             Destroy(_scribblesRT);
             _scribblesRT = null;
+        }
+
+        if (_runtimeFontAsset != null)
+        {
+            Destroy(_runtimeFontAsset);
+            _runtimeFontAsset = null;
         }
 
         if (_solidPixelSprite != null)
@@ -160,9 +178,19 @@ public class OutsideProgressionBarrier : MonoBehaviour
         var scaler = canvasGo.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
 
-        // 1. Looping scribbles video overlaid as crisp black ink
+        // 1. Solid black curtain that gradually fades in as the player approaches BlockX
+        var blackGo = new GameObject("BlackoutCurtain");
+        blackGo.transform.SetParent(canvasGo.transform, false);
+        var blackRect = blackGo.AddComponent<RectTransform>();
+        StretchFull(blackRect);
+        _blackCurtainImage = blackGo.AddComponent<Image>();
+        _blackCurtainImage.color = new Color(0f, 0f, 0f, 0f);
+        _blackCurtainImage.raycastTarget = false;
+
+        // 2. Fullscreen scribbles video shown AS-IS (default opaque material) only once the screen is fully black
         if (ScribblesClip != null)
         {
             int width = ScribblesClip.width > 0 ? (int)ScribblesClip.width : 854;
@@ -175,10 +203,9 @@ public class OutsideProgressionBarrier : MonoBehaviour
             };
             _scribblesRT.Create();
 
-            // Clear to white so before the first video frame arrives the cutout shader renders fully transparent.
             var prevRT = RenderTexture.active;
             RenderTexture.active = _scribblesRT;
-            GL.Clear(true, true, Color.white);
+            GL.Clear(true, true, Color.black);
             RenderTexture.active = prevRT;
 
             var videoGo = new GameObject("ScribblesOverlay");
@@ -189,10 +216,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
             _scribblesImage = videoGo.AddComponent<RawImage>();
             _scribblesImage.texture = _scribblesRT;
             _scribblesImage.raycastTarget = false;
-            if (ScribblesMaterial != null)
-            {
-                _scribblesImage.material = ScribblesMaterial;
-            }
             _scribblesImage.color = new Color(1f, 1f, 1f, 0f);
             _scribblesImage.enabled = false;
 
@@ -209,14 +232,31 @@ public class OutsideProgressionBarrier : MonoBehaviour
             _videoPlayer.Play();
         }
 
-        // 3. Solid black blackout curtain for final fade & teleport
-        var blackGo = new GameObject("BlackoutCurtain");
-        blackGo.transform.SetParent(canvasGo.transform, false);
-        var blackRect = blackGo.AddComponent<RectTransform>();
-        StretchFull(blackRect);
-        _blackCurtainImage = blackGo.AddComponent<Image>();
-        _blackCurtainImage.color = new Color(0f, 0f, 0f, 0f);
-        _blackCurtainImage.raycastTarget = false;
+        // 3. White corrupted-voice text centered over the fullscreen scribbles
+        var textGo = new GameObject("BarrierMessageText");
+        textGo.transform.SetParent(canvasGo.transform, false);
+        var textRect = textGo.AddComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.1f, 0.2f);
+        textRect.anchorMax = new Vector2(0.9f, 0.8f);
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        _messageText = textGo.AddComponent<TextMeshProUGUI>();
+        _messageText.text = BarrierMessage;
+        _messageText.fontSize = MessageFontSize;
+        _messageText.alignment = TextAlignmentOptions.Center;
+        _messageText.color = new Color(1f, 1f, 1f, 0f);
+        _messageText.raycastTarget = false;
+        _messageText.enabled = false;
+
+        if (MessageFont != null)
+        {
+            _runtimeFontAsset = TMP_FontAsset.CreateFontAsset(MessageFont);
+            if (_runtimeFontAsset != null)
+            {
+                _messageText.font = _runtimeFontAsset;
+            }
+        }
     }
 
     private static void StretchFull(RectTransform rect)
@@ -296,7 +336,7 @@ public class OutsideProgressionBarrier : MonoBehaviour
 
         if (_activeGateIndex < 0 || _activeGateIndex >= Gates.Count)
         {
-            ApplyVisualIntensity(0f);
+            ApplyFadeIntensity(0f);
             return;
         }
 
@@ -310,27 +350,19 @@ public class OutsideProgressionBarrier : MonoBehaviour
         }
 
         float targetT = Mathf.InverseLerp(gate.StartX, gate.BlockX, playerX);
-        float smoothSpeed = targetT > _currentIntensity ? 8f : 5f;
+        float smoothSpeed = targetT > _currentIntensity ? 6f : 5f;
         _currentIntensity = Mathf.MoveTowards(_currentIntensity, targetT, Time.unscaledDeltaTime * smoothSpeed);
-        ApplyVisualIntensity(_currentIntensity);
+        ApplyFadeIntensity(_currentIntensity);
     }
 
-    private void ApplyVisualIntensity(float t)
+    private void ApplyFadeIntensity(float t)
     {
         float clamped = Mathf.Clamp01(t);
 
-        if (_scribblesImage != null)
-        {
-            // Fade smoothly from 0% right at StartX up to 100% at BlockX with no sudden jump
-            float scribbleAlpha = Mathf.Pow(clamped, 0.75f);
-            _scribblesImage.color = new Color(1f, 1f, 1f, scribbleAlpha);
-            _scribblesImage.enabled = scribbleAlpha > 0.001f;
-        }
-
         if (_blackCurtainImage != null)
         {
-            float blackout = Mathf.InverseLerp(0.80f, 1.0f, clamped);
-            blackout = blackout * blackout;
+            // Smooth gradual fade to black as the player walks past StartX toward BlockX
+            float blackout = Mathf.Pow(clamped, 1.35f);
             _blackCurtainImage.color = new Color(0f, 0f, 0f, blackout);
         }
     }
@@ -361,17 +393,10 @@ public class OutsideProgressionBarrier : MonoBehaviour
             {
                 elapsed += Time.unscaledDeltaTime;
                 float a = Mathf.Lerp(startBlack, 1f, Mathf.Clamp01(elapsed / fadeOutDur));
-                if (_blackCurtainImage != null)
-                {
-                    _blackCurtainImage.color = new Color(0f, 0f, 0f, a);
-                }
+                if (_blackCurtainImage != null) _blackCurtainImage.color = new Color(0f, 0f, 0f, a);
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
-
-            if (_blackCurtainImage != null)
-            {
-                _blackCurtainImage.color = Color.black;
-            }
+            if (_blackCurtainImage != null) _blackCurtainImage.color = Color.black;
 
             // 2. Teleport player back to where the gradient began while screen is solid black
             if (_playerTransform != null)
@@ -385,45 +410,80 @@ public class OutsideProgressionBarrier : MonoBehaviour
                     _playerBody.linearVelocity = Vector2.zero;
                 }
             }
-
             _currentIntensity = 0f;
+            if (_cameraFollow != null) _cameraFollow.SnapToTarget();
+
+            // 3. Fade in fullscreen scribbles video (as-is) + white corrupted-voice message
+            if (_scribblesImage != null)
+            {
+                _scribblesImage.enabled = true;
+                _scribblesImage.color = new Color(1f, 1f, 1f, 0f);
+            }
+            if (_messageText != null)
+            {
+                _messageText.text = BarrierMessage;
+                _messageText.enabled = true;
+                _messageText.color = new Color(1f, 1f, 1f, 0f);
+            }
+
+            elapsed = 0f;
+            float sInDur = Mathf.Max(0.01f, ScribblesFadeInDuration);
+            while (elapsed < sInDur)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / sInDur));
+                if (_scribblesImage != null) _scribblesImage.color = new Color(1f, 1f, 1f, a);
+                if (_messageText != null) _messageText.color = new Color(1f, 1f, 1f, a);
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
+            if (_scribblesImage != null) _scribblesImage.color = Color.white;
+            if (_messageText != null) _messageText.color = Color.white;
+
+            // 4. Hold fullscreen scribbles + text (allow early skip after 0.7s)
+            float holdElapsed = 0f;
+            while (holdElapsed < ScribblesHoldDuration)
+            {
+                holdElapsed += Time.unscaledDeltaTime;
+                if (holdElapsed >= 0.7f && AdvancePressedThisFrame())
+                {
+                    break;
+                }
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
+
+            // 5. Fade scribbles + text back to black
+            elapsed = 0f;
+            float sOutDur = Mathf.Max(0.01f, ScribblesFadeOutDuration);
+            while (elapsed < sOutDur)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float a = Mathf.SmoothStep(1f, 0f, Mathf.Clamp01(elapsed / sOutDur));
+                if (_scribblesImage != null) _scribblesImage.color = new Color(1f, 1f, 1f, a);
+                if (_messageText != null) _messageText.color = new Color(1f, 1f, 1f, a);
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
             if (_scribblesImage != null)
             {
                 _scribblesImage.color = new Color(1f, 1f, 1f, 0f);
                 _scribblesImage.enabled = false;
             }
-
-            if (_cameraFollow != null)
+            if (_messageText != null)
             {
-                _cameraFollow.SnapToTarget();
+                _messageText.color = new Color(1f, 1f, 1f, 0f);
+                _messageText.enabled = false;
             }
 
-            // 3. Brief beat in black
-            float holdElapsed = 0f;
-            while (holdElapsed < HoldBlackDuration)
-            {
-                holdElapsed += Time.unscaledDeltaTime;
-                await Awaitable.NextFrameAsync(destroyCancellationToken);
-            }
-
-            // 4. Fade back in cleanly
+            // 6. Fade back from black into the game at StartX
             elapsed = 0f;
             float fadeInDur = Mathf.Max(0.01f, FadeFromBlackDuration);
             while (elapsed < fadeInDur)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float a = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / fadeInDur));
-                if (_blackCurtainImage != null)
-                {
-                    _blackCurtainImage.color = new Color(0f, 0f, 0f, a);
-                }
+                if (_blackCurtainImage != null) _blackCurtainImage.color = new Color(0f, 0f, 0f, a);
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
-
-            if (_blackCurtainImage != null)
-            {
-                _blackCurtainImage.color = new Color(0f, 0f, 0f, 0f);
-            }
+            if (_blackCurtainImage != null) _blackCurtainImage.color = new Color(0f, 0f, 0f, 0f);
         }
         catch (OperationCanceledException)
         {
@@ -437,5 +497,17 @@ public class OutsideProgressionBarrier : MonoBehaviour
             }
             _isResetting = false;
         }
+    }
+
+    private static bool AdvancePressedThisFrame()
+    {
+        if (PauseMenu.IsOpen) return false;
+        var kb = Keyboard.current;
+        if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame))
+            return true;
+        var mouse = Mouse.current;
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            return true;
+        return false;
     }
 }
