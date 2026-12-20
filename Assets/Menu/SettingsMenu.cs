@@ -31,7 +31,7 @@ public class SettingsMenu : MonoBehaviour
     {
         VolumeSlider.onValueChanged.AddListener(SetVolume);
         BrightnessSlider.onValueChanged.AddListener(SetBrightness);
-        FullscreenToggle.onValueChanged.AddListener(value => Screen.fullScreen = value);
+        FullscreenToggle.onValueChanged.AddListener(SetFullscreen);
         BackButton.onClick.AddListener(Close);
     }
 
@@ -58,5 +58,20 @@ public class SettingsMenu : MonoBehaviour
     {
         Shader.SetGlobalFloat(BrightnessId, value);
         PlayerPrefs.SetFloat(BrightnessKey, value);
+    }
+
+    private void SetFullscreen(bool value)
+    {
+        var width = Display.main.systemWidth;
+        var height = Display.main.systemHeight;
+        if (value)
+        {
+            Screen.SetResolution(width, height, FullScreenMode.FullScreenWindow);
+            return;
+        }
+
+        // A full size window wouldn't fit next to the taskbar, so use two thirds of the screen
+        var windowHeight = height * 2 / 3;
+        Screen.SetResolution(windowHeight * 16 / 9, windowHeight, FullScreenMode.Windowed);
     }
 }
