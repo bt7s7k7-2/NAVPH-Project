@@ -444,7 +444,8 @@ Transform:
   m_LocalPosition: {x: 0.1875, y: -1.6575, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 7350214521}
   m_Father: {fileID: 2041667887}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &489581177
@@ -1845,6 +1846,36 @@ Transform:
   - {fileID: 489581211}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7350214520
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 489581176}
+    m_Modifications:
+    - target: {fileID: 446076709946817457, guid: bdcf023832badb84091cf97177d1a5f4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 446076709946817457, guid: bdcf023832badb84091cf97177d1a5f4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6547995108088510501, guid: bdcf023832badb84091cf97177d1a5f4, type: 3}
+      propertyPath: m_Name
+      value: RoomDust
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bdcf023832badb84091cf97177d1a5f4, type: 3}
+--- !u!4 &7350214521 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 446076709946817457, guid: bdcf023832badb84091cf97177d1a5f4, type: 3}
+  m_PrefabInstance: {fileID: 7350214520}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

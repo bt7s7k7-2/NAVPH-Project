@@ -6063,6 +6063,63 @@ MonoBehaviour:
   AdditionalConditions:
   - Flag: s_voicebox_box_found
     ActiveState: 0
+--- !u!1001 &7350214540
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084165890564290752, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1712801549832341176, guid: df61685ee7367a84889ea6462096b461, type: 3}
+      propertyPath: m_Name
+      value: Fireflies
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: df61685ee7367a84889ea6462096b461, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6120,3 +6177,4 @@ SceneRoots:
   - {fileID: 1900000650}
   - {fileID: 1900000660}
   - {fileID: 1900000670}
+  - {fileID: 7350214540}
