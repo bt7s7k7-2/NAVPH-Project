@@ -44,14 +44,10 @@ public static partial class SaveSystem
     public static bool HasSave(int slot) => File.Exists(SlotPath(slot));
 
     /// <summary>
-    /// Where and when the slot was saved, like "House, 10 Dec 14:32", or null for an empty slot or a
-    /// save that can't be loaded anymore.
+    /// When the slot was saved, like "10 Dec 14:32", or null for an empty slot or a save that can't be
+    /// loaded anymore.
     /// </summary>
-    public static string Describe(int slot)
-    {
-        var data = Read(slot);
-        return data == null ? null : $"{data.Scene}, {data.SavedAt}";
-    }
+    public static string Describe(int slot) => Read(slot)?.SavedAt;
 
     public static void Save(int slot)
     {
