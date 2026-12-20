@@ -82,7 +82,6 @@ public partial class MainMenu : MonoBehaviour
         }
         catch (OperationCanceledException)
         {
-            // Scene unloaded before fade finished
         }
         finally
         {

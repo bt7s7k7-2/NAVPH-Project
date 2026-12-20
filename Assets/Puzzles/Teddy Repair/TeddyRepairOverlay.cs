@@ -129,7 +129,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
             _overlayImage.enabled = true;
         }
 
-        // Open inventory drawer by default
         _isDrawerOpen = true;
         if (_drawerRect != null)
         {
@@ -239,7 +238,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
             GameAudio.PlaySound(StuffingSound);
         }
 
-        // Animate item sinking into Teddy's chest opening
         var rect = _stageRect.rect;
         Vector2 holeLocal = new Vector2(
             rect.xMin + DropCenterNormalized.x * rect.width,
@@ -257,7 +255,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
             item.RectTransform.localScale = Vector3.Lerp(startScale, startScale * 0.15f, t);
             item.SetAlpha(1f - t);
 
-            // Subtle tactile bump on Teddy
             if (_teddyImage != null)
             {
                 float bump = Mathf.Sin(t * Mathf.PI) * 10f;
@@ -282,13 +279,11 @@ public partial class TeddyRepairOverlay : MonoBehaviour
 
         if (_hintLabel != null) _hintLabel.enabled = false;
 
-        // Slide inventory drawer out of view
         _isDrawerOpen = false;
         if (_arrowImage != null && OpenArrowSprite != null) _arrowImage.sprite = OpenArrowSprite;
 
         await WaitUnscaledAsync(0.35f);
 
-        // Switch to closed Teddy while keeping teddy_overlay intact
         if (_teddyImage != null && TeddyClosedSprite != null)
         {
             _teddyImage.sprite = TeddyClosedSprite;
@@ -300,7 +295,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
 
         await WaitUnscaledAsync(ClosedHoldDuration);
 
-        // Trigger the final cutscene & ending dialogue (SlideshowCutsceneOverlay fades to black on top and calls CloseImmediate)
         if (DialogueGui.Instance != null)
         {
             DialogueGui.Instance.StartDialogue("after_teddy_repaired");
@@ -353,7 +347,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         canvasGo.AddComponent<GraphicRaycaster>();
         _canvasGroup = canvasGo.AddComponent<CanvasGroup>();
 
-        // Full-screen black letterbox backdrop
         var bgGo = new GameObject("Backdrop");
         bgGo.transform.SetParent(canvasGo.transform, false);
         var bgImg = bgGo.AddComponent<Image>();
@@ -361,7 +354,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         bgImg.raycastTarget = true;
         StretchFull(bgImg.rectTransform);
 
-        // 16:9 Stage Container
         var stageGo = new GameObject("Stage");
         stageGo.transform.SetParent(canvasGo.transform, false);
         _stageRect = stageGo.AddComponent<RectTransform>();
@@ -370,7 +362,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
         fitter.aspectRatio = 16f / 9f;
 
-        // 1. Teddy (open -> closed)
         var teddyGo = new GameObject("Teddy");
         teddyGo.transform.SetParent(_stageRect, false);
         _teddyImage = teddyGo.AddComponent<Image>();
@@ -379,7 +370,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         _teddyImage.raycastTarget = false;
         StretchFull(_teddyImage.rectTransform);
 
-        // 2. Inventory Drawer clipped inside the inner border of teddy_overlay.png (rendered beneath the border frame)
         var drawerMaskGo = new GameObject("InventoryMask");
         drawerMaskGo.transform.SetParent(_stageRect, false);
         var maskRt = drawerMaskGo.AddComponent<RectTransform>();
@@ -402,7 +392,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         _drawerOpenX = 0f;
         _drawerRect.anchoredPosition = new Vector2(_drawerOpenX, 0f);
 
-        // Inventory Strip Background
         var stripGo = new GameObject("Strip");
         stripGo.transform.SetParent(_drawerRect, false);
         var stripImg = stripGo.AddComponent<Image>();
@@ -411,7 +400,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         stripImg.raycastTarget = true;
         StretchFull(stripImg.rectTransform);
 
-        // Toggle Arrow Button on right edge of Strip
         var arrowGo = new GameObject("ArrowButton");
         arrowGo.transform.SetParent(_drawerRect, false);
         var arrowRt = arrowGo.AddComponent<RectTransform>();
@@ -427,7 +415,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         arrowBtn.transition = Selectable.Transition.None;
         arrowBtn.onClick.AddListener(ToggleDrawer);
 
-        // 2 Inventory Slots (aligned to the top 2 boxes in inventory.png)
         _slotRects = new RectTransform[2];
         _items = new DraggableRepairItem[2];
         float[] slotYOffsets = { 268f, 90f };
@@ -463,7 +450,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
             _items[i] = draggable;
         }
 
-        // 3. Teddy Overlay (frame + vignette, rendered on top of Teddy and the inventory drawer)
         var overlayGo = new GameObject("TeddyOverlay");
         overlayGo.transform.SetParent(_stageRect, false);
         _overlayImage = overlayGo.AddComponent<Image>();
@@ -472,7 +458,6 @@ public partial class TeddyRepairOverlay : MonoBehaviour
         _overlayImage.raycastTarget = false;
         StretchFull(_overlayImage.rectTransform);
 
-        // 4. Hint text at top center
         var hintGo = new GameObject("HintText");
         hintGo.transform.SetParent(_stageRect, false);
         _hintLabel = hintGo.AddComponent<TextMeshProUGUI>();

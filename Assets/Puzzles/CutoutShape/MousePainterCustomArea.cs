@@ -89,7 +89,6 @@ public class MousePainterCustomArea : MonoBehaviour
 
         if (pathLength >= MinPathLength)
         {
-            // 1. Original corner-to-corner completion (if started near StartPoint/EndPoint)
             if (StartPoint != null && EndPoint != null)
             {
                 var referenceStartPoint = (Vector2)StartPoint.position;
@@ -105,7 +104,6 @@ public class MousePainterCustomArea : MonoBehaviour
                 }
             }
 
-            // 2. Start-anywhere completion: cover enough of the ear's perimeter around its center
             const int sectorCount = 24;
             int visitedMask = 0;
             Vector2 center = InnerLimit != null ? (Vector2)InnerLimit.bounds.center : (Vector2)OuterLimit.bounds.center;

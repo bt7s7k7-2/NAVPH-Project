@@ -151,7 +151,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
         _worldGradientRenderer.color = Color.white;
         go.SetActive(false);
 
-        // Seamless dark extension to the right of the gradient so the barrier never visibly cuts off before the next NPC
         _solidPixelTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         _solidPixelTexture.SetPixel(0, 0, Color.white);
         _solidPixelTexture.Apply();
@@ -181,7 +180,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
 
-        // 1. Solid black curtain that gradually fades in as the player approaches BlockX
         var blackGo = new GameObject("BlackoutCurtain");
         blackGo.transform.SetParent(canvasGo.transform, false);
         var blackRect = blackGo.AddComponent<RectTransform>();
@@ -190,7 +188,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
         _blackCurtainImage.color = new Color(0f, 0f, 0f, 0f);
         _blackCurtainImage.raycastTarget = false;
 
-        // 2. Fullscreen scribbles video shown AS-IS (default opaque material) only once the screen is fully black
         if (ScribblesClip != null)
         {
             int width = ScribblesClip.width > 0 ? (int)ScribblesClip.width : 854;
@@ -232,7 +229,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
             _videoPlayer.Play();
         }
 
-        // 3. White corrupted-voice text centered over the fullscreen scribbles
         var textGo = new GameObject("BarrierMessageText");
         textGo.transform.SetParent(canvasGo.transform, false);
         var textRect = textGo.AddComponent<RectTransform>();
@@ -361,7 +357,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
 
         if (_blackCurtainImage != null)
         {
-            // Smooth gradual fade to black as the player walks past StartX toward BlockX
             float blackout = Mathf.Pow(clamped, 1.35f);
             _blackCurtainImage.color = new Color(0f, 0f, 0f, blackout);
         }
@@ -385,7 +380,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
 
         try
         {
-            // 1. Finish fading completely to black
             float startBlack = _blackCurtainImage != null ? _blackCurtainImage.color.a : 0f;
             float elapsed = 0f;
             float fadeOutDur = Mathf.Max(0.01f, FadeToBlackDuration);
@@ -398,7 +392,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
             }
             if (_blackCurtainImage != null) _blackCurtainImage.color = Color.black;
 
-            // 2. Teleport player back to where the gradient began while screen is solid black
             if (_playerTransform != null)
             {
                 var pos = _playerTransform.position;
@@ -413,7 +406,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
             _currentIntensity = 0f;
             if (_cameraFollow != null) _cameraFollow.SnapToTarget();
 
-            // 3. Fade in fullscreen scribbles video (as-is) + white corrupted-voice message
             if (_scribblesImage != null)
             {
                 _scribblesImage.enabled = true;
@@ -439,7 +431,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
             if (_scribblesImage != null) _scribblesImage.color = Color.white;
             if (_messageText != null) _messageText.color = Color.white;
 
-            // 4. Hold fullscreen scribbles + text (allow early skip after 0.7s)
             float holdElapsed = 0f;
             while (holdElapsed < ScribblesHoldDuration)
             {
@@ -451,7 +442,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
 
-            // 5. Fade scribbles + text back to black
             elapsed = 0f;
             float sOutDur = Mathf.Max(0.01f, ScribblesFadeOutDuration);
             while (elapsed < sOutDur)
@@ -473,7 +463,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
                 _messageText.enabled = false;
             }
 
-            // 6. Fade back from black into the game at StartX
             elapsed = 0f;
             float fadeInDur = Mathf.Max(0.01f, FadeFromBlackDuration);
             while (elapsed < fadeInDur)
@@ -487,7 +476,6 @@ public class OutsideProgressionBarrier : MonoBehaviour
         }
         catch (OperationCanceledException)
         {
-            // Scene unloaded during reset
         }
         finally
         {

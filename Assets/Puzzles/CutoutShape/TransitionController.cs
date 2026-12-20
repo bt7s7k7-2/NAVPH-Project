@@ -97,7 +97,6 @@ public class TransitionController : MonoBehaviour
         {
             ValueSupplier = valueSupplier;
             ValueSetter = valueSetter;
-            // Debug.Log($"Start transition {GetHashCode()}, {startTime:F2} -> {endTime:F2}");
         }
 
         public override void TryUpdate(float time, out bool shouldDestroy)
@@ -108,7 +107,6 @@ public class TransitionController : MonoBehaviour
             {
                 t = 1.0f;
                 shouldDestroy = true;
-                // Debug.Log($"End transition {GetHashCode()}, {StartTime:F2} -> {EndTime:F2}");
             }
 
             ValueSetter(ValueSupplier(t));
