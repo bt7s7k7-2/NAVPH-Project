@@ -1925,7 +1925,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08918aee63c69f35c821bd7f3f109ef1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::DialogueFlagBinding
-  Flag: s_pin_ear_sewn
+  Flag: s_pin_ear_retrieved
   ActiveState: 0
   AdditionalConditions: []
 --- !u!1 &890780549

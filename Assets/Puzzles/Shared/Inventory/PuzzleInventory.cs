@@ -25,6 +25,7 @@ public class PuzzleInventory : MonoBehaviour
     public Sprite CloseArrow;
     public float OpenDistance = 2.76f;
     public float SlideSpeed = 15.0f;
+    public bool StartOpen = false;
     // A carried item is drawn above the puzzle frame
     public int CarriedSortingOrder = 100;
     public List<Item> Items;
@@ -46,6 +47,13 @@ public class PuzzleInventory : MonoBehaviour
         _point = InputSystem.actions.FindAction("UI/Point", throwIfNotFound: true);
         _arrowArea = Arrow.GetComponent<Collider2D>();
         _closedPosition = Drawer.localPosition;
+        if (StartOpen)
+        {
+            _isOpen = true;
+            Drawer.localPosition = _closedPosition + Vector3.right * OpenDistance;
+            Arrow.sprite = CloseArrow;
+            Strip.SetActive(true);
+        }
     }
 
     void Update()
@@ -75,7 +83,7 @@ public class PuzzleInventory : MonoBehaviour
             return;
         }
 
-        _held = Items.Find(v => v.Icon.transform.IsChildOf(Strip.transform) && v.Icon.GetComponent<Collider2D>().OverlapPoint(pointer));
+        _held = Items.Find(v => v.Icon != null && v.Icon.gameObject.activeInHierarchy && v.Icon.transform.IsChildOf(Strip.transform) && v.Icon.GetComponent<Collider2D>().OverlapPoint(pointer));
         if (_held == null) return;
 
         var icon = _held.Icon;
@@ -91,7 +99,7 @@ public class PuzzleInventory : MonoBehaviour
         var item = _held;
         _held = null;
 
-        if (item.Target.OverlapPoint(item.Icon.transform.position))
+        if (item.Target != null && item.Target.OverlapPoint(item.Icon.transform.position))
         {
             // The item stays where it was put
             item.Icon.transform.SetParent(item.Target.transform, true);

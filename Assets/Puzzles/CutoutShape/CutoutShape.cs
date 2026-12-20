@@ -73,6 +73,7 @@ public class CutoutShape : MonoBehaviour
     private int _earsForSewingCount = 0;
     private InputAction _sewingAction;
     private bool _sewingFailed = false;
+    private string _sewingFailMessage = null;
 
     void Start()
     {
@@ -158,6 +159,13 @@ public class CutoutShape : MonoBehaviour
     public void SetSewingFailed()
     {
         _sewingFailed = true;
+        _sewingFailMessage = null;
+    }
+
+    public void SetSewingFailedReason(string message)
+    {
+        _sewingFailed = true;
+        _sewingFailMessage = message;
     }
 
     void Update()
@@ -177,11 +185,14 @@ public class CutoutShape : MonoBehaviour
             if (!_sewingAction.IsPressed())
             {
                 _sewingFailed = false;
+                _sewingFailMessage = null;
             }
 
             InstructionOutput.text = 0 switch
             {
-                _ when _sewingFailed => "Oops! Try to keep the thread on the edge.",
+                _ when _sewingFailed => string.IsNullOrEmpty(_sewingFailMessage)
+                    ? "Oops! Try to keep the thread on the edge."
+                    : _sewingFailMessage,
                 _ when EarDestination.IsBeingDragged => "Sew the ears together at their edges. Press Space to start the sewing machine.",
                 _ => "Grab the ear with your mouse",
             };
