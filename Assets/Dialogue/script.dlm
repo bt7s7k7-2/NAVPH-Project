@@ -12,6 +12,7 @@ ON INIT
         void PlayTeddyIntroHandReach();
         void PlayTeddyIntroHandTear();
         void PlayPinEarCutscene();
+        void OpenTeddyRepairMinigame();
         void PlayTeddyFinaleCutscene();
         void FadeOutToEnding();
     }
@@ -23,9 +24,14 @@ STATE s_snitched_jar DEFAULT (SnitchLevel)SnitchLevel.None
 STATE s_snitched_pin DEFAULT (SnitchLevel)SnitchLevel.None
 STATE s_snitched_zip DEFAULT (bool)false
 STATE s_player_voice DEFAULT (VoiceBoxState)VoiceBoxState.Normal
+STATE s_voice_lost DEFAULT (bool)false
+STATE s_house_flower_picked DEFAULT (bool)false
+STATE s_loom_flower_given DEFAULT (bool)false
 STATE s_voicebox_picked DEFAULT (bool)false
 STATE s_teddy_right_voice_box DEFAULT (bool)false
 STATE s_teddy_right_core DEFAULT (bool)false
+STATE s_chosen_voicebox_index DEFAULT (int)1
+STATE s_chosen_core_index DEFAULT (int)1
 
 ON INIT
     private static void RecordSnitch(ref SnitchLevel current, SnitchLevel level) {
@@ -55,7 +61,8 @@ STATE s_scissors_taken DEFAULT (bool)false
 npc_teddy:
     IF s_teddy_broken {
         IF s_voicebox_picked && s_underground_core_picked {
-            GOTO after_teddy_repaired
+            RUN ctx.OpenTeddyRepairMinigame()
+            HALT
         }
         IF s_voicebox_picked || s_underground_core_picked {
             c_narrator \ You’re still missing a piece to fix Teddy.
@@ -104,6 +111,7 @@ STATE s_jar_sorted_incorrectly DEFAULT (bool)false
 STATE s_jar_buttons_stolen DEFAULT (bool)false
 STATE s_jar_story_finished DEFAULT (bool)false
 STATE s_jar_idle_index DEFAULT (int)0
+STATE s_jar_hint_index DEFAULT (int)0
 
 npc_jar:
     IF s_jar_story_finished {
@@ -134,8 +142,18 @@ npc_jar:
 
     IF s_jar_received {
         c_jar
-        \ “What are you waiting for?” /J1/
-        \ “I gave you a task. Do it.” /J5/
+        IF s_jar_hint_index == 0 {
+            RUN s_jar_hint_index = 1
+            \ “The jar. Four holes only. Go sort them.” /J4/
+            HALT
+        }
+        IF s_jar_hint_index == 1 {
+            RUN s_jar_hint_index = 2
+            \ “Buttons. Four holes. Don’t bring me the wrong ones.” /J3/
+            HALT
+        }
+        RUN s_jar_hint_index = 0
+        \ “I already told you. Sort the buttons. Four holes.” /J5/
         HALT
     }
 
@@ -239,6 +257,7 @@ STATE s_pin_ear_retrieved DEFAULT (bool)false
 STATE s_pin_ear_sewn DEFAULT (bool)false
 STATE s_pin_story_finished DEFAULT (bool)false
 STATE s_pin_idle_index DEFAULT (int)0
+STATE s_pin_hint_index DEFAULT (int)0
 
 bush_empty:
     c_narrator \ <i>Nothing here.</i>
@@ -248,6 +267,22 @@ bush_fabric:
     RUN s_pin_fabric_found = true
     RUN ctx.NotifyFlagChange()
     c_narrator \ <i>Found fabric!</i>
+    HALT
+
+sewing_machine:
+    IF !s_scissors_taken && !s_pin_fabric_found {
+        c_narrator \ <i>You are missing scissors and fabric.</i>
+        HALT
+    }
+    IF !s_scissors_taken {
+        c_narrator \ <i>You are missing scissors.</i>
+        HALT
+    }
+    IF !s_pin_fabric_found {
+        c_narrator \ <i>You are missing fabric.</i>
+        HALT
+    }
+    RUN ctx.StartPuzzle("CutoutShape")
     HALT
 
 npc_pin:
@@ -279,8 +314,18 @@ npc_pin:
 
     IF s_pin_quest_given {
         c_pin
-        \ “What's up? You are working on it, I hope?” /P1/
-        \ “Don’t take too long please.” /P3/
+        IF s_pin_hint_index == 0 {
+            RUN s_pin_hint_index = 1
+            \ “The fabric’s in the bushes. Cut it to match my ear, then bring it back.” /P1/
+            HALT
+        }
+        IF s_pin_hint_index == 1 {
+            RUN s_pin_hint_index = 2
+            \ “Pink fabric. Bush. Cut it. Sew it. That’s it.” /P5/
+            HALT
+        }
+        RUN s_pin_hint_index = 0
+        \ “You’re still missing the ear piece. Check the bushes.” /P3/
         HALT
     }
 
@@ -329,7 +374,7 @@ after_ear_retrieved:
     c_pin
     \ “You did it clean. Most don’t.” /P3/
     c_player
-    \ “Thank you, i guess?” /U8/
+    \ “Thank you, I guess?” /U8/
     c_pin
     \ “I’m sure you’ll be useful here. Jar was also satisfied, right?” /P1/
     \ “He has a more difficult personality than me, however, you still made it.” /P2/
@@ -351,7 +396,7 @@ after_ear_retrieved:
 
             c_player * “Worried? About what? He seemed pretty fine to me.” /U2/
             CALL pin_reattach_ear_cutscene
-            c_pin \ “He is fine, it’s just that he still didn’t get over a few things... i heard. I just want to know a bit more about that, I really want to help him as a friend.” /PV2.6/
+            c_pin \ “He is fine, it’s just that he still didn’t get over a few things... I heard. I just want to know a bit more about that, I really want to help him as a friend.” /PV2.6/
             BREAK
 
 
@@ -384,7 +429,7 @@ after_ear_retrieved:
             WITH EFFECT RecordSnitch(ref s_snitched_jar, SnitchLevel.Minor)
             CALL pin_reattach_ear_cutscene
 
-            c_pin \ “Yeah he didn’t change a single bit, i see. What more did he tell you? I just want to know if his problems are still the same.” /PV2.4/
+            c_pin \ “Yeah he didn’t change a single bit, I see. What more did he tell you? I just want to know if his problems are still the same.” /PV2.4/
             BREAK
 
 
@@ -392,7 +437,7 @@ after_ear_retrieved:
             WITH EFFECT RecordSnitch(ref s_snitched_jar, SnitchLevel.Minor)
             CALL pin_reattach_ear_cutscene
 
-            c_pin \ “Ah, classic. His ex was... something. Did he tell you exactly what happened? I need to make sure you’re on the same page as me, so i don’t accidentally spill out something I shouldn’t.” /PV2.3/
+            c_pin \ “Ah, classic. His ex was... something. Did he tell you exactly what happened? I need to make sure you’re on the same page as me, so I don’t accidentally spill out something I shouldn’t.” /PV2.3/
             BREAK
         }
         BREAK
@@ -428,7 +473,7 @@ after_ear_retrieved:
 
     CHOICE {
         c_player
-        * “Well, he told me that his hatred for buttons with two holes comes from his past. He dated someone who used to steal these buttons from him, just to buy some crack i think.” /U2/
+        * “Well, he told me that his hatred for buttons with two holes comes from his past. He dated someone who used to steal these buttons from him, just to buy some crack I think.” /U2/
         WITH EFFECT RecordSnitch(ref s_snitched_jar, SnitchLevel.Major)
         c_player
         \ “He seemed pretty stressed about it. Seems like he’s still paranoid about someone stealing his buttons.” /U9/
@@ -474,8 +519,10 @@ after_ear_retrieved:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 STATE s_zip_story_finished DEFAULT (bool)false
+STATE s_zip_quest_given DEFAULT (bool)false
 STATE s_zip_puzzle_solved DEFAULT (bool)false
 STATE s_zip_idle_index DEFAULT (int)0
+STATE s_zip_hint_index DEFAULT (int)0
 
 npc_zip:
     IF s_zip_story_finished {
@@ -504,6 +551,26 @@ npc_zip:
         GOTO after_zip_puzzle
     }
 
+    IF s_zip_quest_given {
+        c_zip
+        IF s_zip_hint_index == 0 {
+            RUN s_zip_hint_index = 1
+            \ “The zipper... please. Use the manual. Be careful with it.” /Z3/
+            RUN ctx.StartPuzzle("Stuck Zipper")
+            HALT
+        }
+        IF s_zip_hint_index == 1 {
+            RUN s_zip_hint_index = 2
+            \ “It’s still stuck. The manual shows the steps.” /Z2/
+            RUN ctx.StartPuzzle("Stuck Zipper")
+            HALT
+        }
+        RUN s_zip_hint_index = 0
+        \ “Help me with the zipper first. I can’t do it alone.” /Z5/
+        RUN ctx.StartPuzzle("Stuck Zipper")
+        HALT
+    }
+
     c_zip
     \ “Hey... would you mind helping me? I heard about you. You’re new, right?” /Z5/
     c_player
@@ -520,6 +587,8 @@ npc_zip:
     c_player
     \ [You lower down to Zip’s level and inspect his stuck zipper.]
 
+    RUN s_zip_quest_given = true
+    RUN ctx.NotifyFlagChange()
     RUN ctx.StartPuzzle("Stuck Zipper")
     HALT
 
@@ -638,6 +707,7 @@ after_zip_puzzle:
     IF HasSnitchedBeforeLoom() {
         IF s_player_voice is VoiceBoxState.Normal {
             RUN s_player_voice = VoiceBoxState.Missing
+            RUN s_voice_lost = true
         }
         c_narrator
         \ <i>You talked too much. Something tears your voicebox out — snitches get stitches. You can no longer speak.</i>
@@ -671,6 +741,7 @@ npc_voicebox_box:
         CHOICE {
             * Take a spare voicebox for yourself
             RUN s_player_voice = VoiceBoxState.Replaced
+            RUN s_voice_lost = false
             RUN ctx.NotifyFlagChange()
             c_narrator
             \ <i>You fit one of the voiceboxes into your throat. You can speak again, though your voice sounds different.</i>
@@ -695,6 +766,7 @@ npc_voicebox_box_after:
         CHOICE {
             * Take a spare voicebox for yourself
             RUN s_player_voice = VoiceBoxState.Replaced
+            RUN s_voice_lost = false
             RUN ctx.NotifyFlagChange()
             c_narrator
             \ <i>You fit one of the voiceboxes into your throat. You can speak again, though your voice sounds different.</i>
@@ -719,6 +791,13 @@ STATE s_underground_unlocked DEFAULT (bool)false
 STATE s_underground_core_picked DEFAULT (bool)false
 STATE s_loom_story_finished DEFAULT (bool)false
 STATE s_loom_idle_index DEFAULT (int)0
+STATE s_loom_hint_index DEFAULT (int)0
+
+house_flower:
+    RUN s_house_flower_picked = true
+    RUN ctx.NotifyFlagChange()
+    c_narrator \ <i>You pick one of the purple flowers growing in front of your house.</i>
+    HALT
 
 npc_loom_idle:
     c_loom
@@ -752,7 +831,18 @@ npc_loom:
 
     IF s_loom_quest_given {
         c_loom
-        \ “Continue further into the forest. You’ll see them.” /L6/
+        IF s_loom_hint_index == 0 {
+            RUN s_loom_hint_index = 1
+            \ “The eyes. Further in the forest. Only one is right.” /L1/
+            HALT
+        }
+        IF s_loom_hint_index == 1 {
+            RUN s_loom_hint_index = 2
+            \ “Find the matching eye. Don’t pick the wrong one.” /L2/
+            HALT
+        }
+        RUN s_loom_hint_index = 0
+        \ “You still need to get me the eye. It’s hanging ahead.” /L6/
         HALT
     }
 
@@ -776,7 +866,7 @@ npc_loom:
         c_loom
         \ “True, I see your point. However, you still asked that question with my name, so you had at least a feeling, right?” /L2/
         c_player
-        \ “...yes, i guess I did have a feeling.” /U2/
+        \ “...yes, I guess I did have a feeling.” /U2/
         c_loom
         \ “I’m curious, what made you have that feeling? Does my name fit my looks? Did someone describe me to you? There’s always a reason for something here.” /L1/
 
@@ -800,14 +890,33 @@ npc_loom:
         \ “Be careful, some threads <i>lie.</i> Continue further into the forest. You’ll see them.” /L6/
     } ELSE {
         // <Loom part if you snitch, you have to win Loom since he doesn’t trust you now. If you choose to find something Loom likes, which is a flower that he has all around him. You remember you have the same one in front of your house. The conversation does change a little bit. You can’t talk.>
-        c_narrator
-        \ <i>You approach Loom. You cannot speak.</i>
-        c_loom
-        \ “...” /L1/
-        \ “You’re the one who talked too much.” /L2/
-        \ “I can see it. Your throat is empty.” /L3/
-        \ “Most people like you just disappear after that.” /L4/
-        \ “...But you’re still here.” /L1/
+        IF !s_house_flower_picked {
+            c_narrator
+            \ <i>You approach Loom. You cannot speak.</i>
+            c_loom
+            \ “...” /L1/
+            \ “You’re the one who talked too much.” /L2/
+            \ “I can see it. Your throat is empty.” /L3/
+            \ “Most people like you just disappear after that.” /L4/
+            \ “...But you’re still here.” /L1/
+            \ “I don’t trust someone who couldn’t even keep their voice. Find something worth my time — or find yourself a new voice.” /L2/
+            c_narrator
+            \ <i>You notice the purple flowers all around him... you remember seeing the same ones growing in front of your house.</i>
+            HALT
+        }
+
+        c_player
+        CHOICE {
+            * *give flower* /U9/
+            BREAK
+
+            * *never mind* /U9/
+            HALT
+        }
+
+        RUN s_loom_flower_given = true
+        RUN ctx.NotifyFlagChange()
+
         c_narrator
         \ <i>He notices the flower in your hand.</i>
         c_loom

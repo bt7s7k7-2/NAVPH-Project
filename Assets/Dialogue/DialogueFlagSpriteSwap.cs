@@ -3,7 +3,6 @@ using UnityEngine;
 /// <summary>
 /// Swaps a SpriteRenderer's sprite based on a boolean dialogue flag.
 /// </summary>
-[RequireComponent(typeof(SpriteRenderer))]
 public class DialogueFlagSpriteSwap : MonoBehaviour
 {
     public string Flag;
@@ -15,6 +14,7 @@ public class DialogueFlagSpriteSwap : MonoBehaviour
     private void Awake()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        if (_renderer == null) _renderer = GetComponentInChildren<SpriteRenderer>();
     }
 
     private void UpdateSprite()
