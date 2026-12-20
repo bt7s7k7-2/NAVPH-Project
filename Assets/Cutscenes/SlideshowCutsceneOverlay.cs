@@ -156,7 +156,7 @@ public partial class SlideshowCutsceneOverlay : MonoBehaviour
             stayBlackAtEnd: false,
             cutsceneMusic: Instance.TeddyFinaleMusic,
             restoreSceneMusicAtEnd: false,
-            onScreenBlack: null,
+            onScreenBlack: TeddyRepairOverlay.CloseImmediate,
             onComplete: null);
     }
 

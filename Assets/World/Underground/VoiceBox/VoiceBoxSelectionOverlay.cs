@@ -202,6 +202,14 @@ public partial class VoiceBoxSelectionOverlay : MonoBehaviour
         if (!string.IsNullOrEmpty(ResultFlagName))
         {
             state.GetFlag(ResultFlagName).Value = pickedRight;
+            if (ResultFlagName == "s_teddy_right_voice_box")
+            {
+                state.Machine.s_chosen_voicebox_index = _pendingIndex;
+            }
+            else if (ResultFlagName == "s_teddy_right_core")
+            {
+                state.Machine.s_chosen_core_index = _pendingIndex;
+            }
         }
         if (!string.IsNullOrEmpty(PickedFlagName))
         {

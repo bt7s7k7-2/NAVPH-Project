@@ -23,6 +23,7 @@ public class InteractionSystem : MonoBehaviour
         var playerPosition = transform.position;
         bool suppressed = HouseIntroCutscene.IsPlaying
             || SlideshowCutsceneOverlay.IsPlaying
+            || TeddyRepairOverlay.IsOpen
             || (DialogueGui.Instance != null && DialogueGui.Instance.gameObject.activeInHierarchy);
         // Find the closest interactive object, that one will be interacted with -- if no objects are close enough, this returns null
         var activeObject = suppressed

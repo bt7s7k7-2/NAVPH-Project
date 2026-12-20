@@ -124,6 +124,11 @@ public sealed partial class DialogueState : DialogueImpl.IContext
         SlideshowCutsceneOverlay.PlayPinEar();
     }
 
+    void DialogueImpl.IContext.OpenTeddyRepairMinigame()
+    {
+        TeddyRepairOverlay.OpenIfPresent();
+    }
+
     void DialogueImpl.IContext.PlayTeddyFinaleCutscene()
     {
         SlideshowCutsceneOverlay.PlayTeddyFinale();
